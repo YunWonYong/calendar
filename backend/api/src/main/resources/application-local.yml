@@ -11,6 +11,7 @@ spring:
     flyway:
         enabled: true
         locations: classpath:db/migration
+        callback-locations: classpath:db/dummy
     datasource:
         url: jdbc:postgresql://localhost:5432/hswy
         username: calendar
