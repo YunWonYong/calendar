@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
     name = "user_profile",
     uniqueConstraints = {
         @UniqueConstraint(
-            name = "uq_user_profile_nick_tag",
+            name = "uk_user_profile_nick_tag",
             columnNames = { "nickname", "tag" }
         )
     }
