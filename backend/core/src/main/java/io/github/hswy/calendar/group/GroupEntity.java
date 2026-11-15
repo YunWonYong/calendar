@@ -13,6 +13,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,6 +23,12 @@ import lombok.NoArgsConstructor;
 @Entity 
 @Table(
     name = "groups",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_groups_short_tag",
+            columnNames = { "group_short_name", "tag" }
+        )
+    },
     indexes = {
         @Index(
             name = "idx_groups_leader_id_status",
@@ -28,10 +36,10 @@ import lombok.NoArgsConstructor;
         )
     }
 )
-@AllArgsConstructor
-@NoArgsConstructor 
+@AllArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter 
-@Builder 
+@Builder(access = AccessLevel.PACKAGE)
 public class GroupEntity extends CreatedAtUpdatedAtEntity {
     
     @Id 
@@ -125,6 +133,14 @@ public class GroupEntity extends CreatedAtUpdatedAtEntity {
     )
     private int subLeaderLimitCount;
     
+    @Column(
+        name = "tag",
+        nullable = false,
+        updatable = true,
+        insertable = true
+    )
+    private String tag;
+
     void changeLeaderId(Long groupLeaderId) {
         // [TODO] groupStatus가 inactive일 때만 처리해야 하나?
         this.groupLeaderId = groupLeaderId;

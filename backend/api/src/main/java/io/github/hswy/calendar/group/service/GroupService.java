@@ -11,6 +11,7 @@ import io.github.hswy.calendar.group.exception.GroupInvalidSubLeaderBenefitPlanI
 import io.github.hswy.calendar.group.model.GroupBasicRequestBody;
 import io.github.hswy.calendar.group.model.GroupCreateResponseBody;
 import io.github.hswy.calendar.group.model.GroupCreationAvailabilityDTO;
+import io.github.hswy.calendar.group.model.GroupCreationDTO;
 import io.github.hswy.calendar.group.model.GroupCreationPlanBenefitsDTO;
 import io.github.hswy.calendar.group.model.GroupEmblemRequestBody;
 import io.github.hswy.calendar.plan.benefit.PlanBenefitDTO;
@@ -48,20 +49,22 @@ public class GroupService {
         );
 
         GroupEntity entity = groupProcessor.createGroup(
-            GroupEntity
-                .builder()
-                    .groupLeaderId(groupLeaderUserId)
-                    .groupFullName(basic.getFullName())
-                    .groupShortName(basic.getShortName())
-                    .subLeaderLimitCount(planBenefitDTO.maxSubLeaders())
-                    .memberLimitCount(planBenefitDTO.maxOwnedGroupMember())
-                    .groupVisibility(basic.getVisibilityType())
-                    .groupEmblemType(emblem.getType())
-                    .groupEmblemId(emblem.getId())
-                .build()
+            new GroupCreationDTO(
+                groupLeaderUserId,
+                basic.getFullName(),
+                basic.getShortName(),
+                planBenefitDTO.maxSubLeaders(),
+                planBenefitDTO.maxOwnedGroupMember(),
+                basic.getVisibilityType(),
+                emblem.getType(),
+                emblem.getId()
+            )
         );
 
-        return new GroupCreateResponseBody(entity.getGroupId());
+        return new GroupCreateResponseBody(
+            entity.getGroupId(),
+            entity.getTag()
+        );
     }
 
     @Transactional(readOnly = true)

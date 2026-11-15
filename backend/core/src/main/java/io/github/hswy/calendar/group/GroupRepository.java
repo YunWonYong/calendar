@@ -7,4 +7,6 @@ interface GroupRepository extends JpaRepository<GroupEntity, Long> {
         Long groupLeaderId,
         GroupStatus groupStatus
     );
+
+    boolean existsByGroupShortNameAndTag(String shortName, String tag);
 }

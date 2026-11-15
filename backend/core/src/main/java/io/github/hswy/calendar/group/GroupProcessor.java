@@ -3,7 +3,9 @@ package io.github.hswy.calendar.group;
 import org.springframework.stereotype.Component;
 
 import io.github.hswy.calendar.global.annotations.RequireTransaction;
+import io.github.hswy.calendar.global.tag.TagGenerator;
 import io.github.hswy.calendar.group.exception.InvalidGroupStatusChangeException;
+import io.github.hswy.calendar.group.model.GroupCreationDTO;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 
@@ -13,12 +15,33 @@ public class GroupProcessor {
     private final EntityManager em;
     private final GroupRepository repository;
     private final GroupHistoryEntityMapper historyEntityMapper;
+    private final TagGenerator tagGenerator;
 
     @RequireTransaction 
-    public GroupEntity createGroup(GroupEntity entity) {
-        em.persist(entity);
-        insertHistory(entity);
-        return entity;
+    public GroupEntity createGroup(GroupCreationDTO creationDTO) {
+        // [TODO] lock
+        String shortName = creationDTO.shortName();
+        while(true) {
+            String tag = tagGenerator.generate();
+            if (!repository.existsByGroupShortNameAndTag(shortName, tag)) {
+                GroupEntity entity = GroupEntity
+                    .builder()
+                        .groupLeaderId(creationDTO.leaderUserId())
+                        .groupFullName(creationDTO.fullName())
+                        .groupShortName(shortName)
+                        .tag(tag)
+                        .subLeaderLimitCount(creationDTO.subLearderLimitCount())
+                        .memberLimitCount(creationDTO.memberLimitCount())
+                        .groupVisibility(creationDTO.visibilityType())
+                        .groupEmblemType(creationDTO.emblemType())
+                        .groupEmblemId(creationDTO.emblemId())
+                    .build();
+        
+                em.persist(entity);
+                insertHistory(entity);
+                return entity;
+            }
+        }
     }
 
     @RequireTransaction
