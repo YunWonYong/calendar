@@ -22,13 +22,21 @@ public class UserProfileProcessor {
     @RequireTransaction 
     public UserProfileEntity createNewUserProfile(Long userId, SocialOAuth2UserInfo info) throws ApplicationException {
         String nickname = info.getNickname();
+        String profileImage = info.getProfileImage();
+        UserProfileImageType profileType = UserProfileImageType.URL;
+        if (profileImage == null || profileImage.isBlank()) {
+            profileType = UserProfileImageType.ID;
+            profileImage = "DEFAULT_USER_PROFILE_IMAGE";
+        }
+
         UserProfileEntity newEntity = UserProfileEntity
             .builder()
                 .userId(userId)
                 .nickname(nickname)
                 .tel(info.getTel())
                 .email(info.getEmail())
-                .profileImage(info.getProfileImage())
+                .profileImageType(profileType)
+                .profileImage(profileImage)
             .build();
 
         while(true) {
