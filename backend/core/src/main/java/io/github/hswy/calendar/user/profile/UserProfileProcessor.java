@@ -3,6 +3,10 @@ package io.github.hswy.calendar.user.profile;
 import java.util.Optional;
 
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import io.github.hswy.calendar.global.annotations.RequireTransaction;
@@ -10,6 +14,7 @@ import io.github.hswy.calendar.global.exception.ApplicationException;
 import io.github.hswy.calendar.global.tag.TagGenerator;
 import io.github.hswy.calendar.social.account.oauth2.SocialOAuth2UserInfo;
 import io.github.hswy.calendar.user.profile.exception.UserProfileNotFoundException;
+import io.github.hswy.calendar.user.profile.model.UserProfileSearchType;
 import lombok.RequiredArgsConstructor;
 
 @Component 
@@ -80,5 +85,31 @@ public class UserProfileProcessor {
         return profileEntity;
     }
 
+    public Slice<UserProfileEntity> list(UserProfileSearchType searchType, String searchValue, int page, int limit) {
+        boolean isTagSearchType = searchType.equals(UserProfileSearchType.TAG);
+
+        Sort sort = Sort.by(
+            Sort.Order.asc(isTagSearchType? "tag": "nickname"),
+            Sort.Order.asc("userId")
+        );
+        
+        Pageable pageable = PageRequest.of(
+            page,
+            limit,
+            sort
+        );
+
+        if (isTagSearchType) {
+            return repo.findByTagContainingIgnoreCase(
+                searchValue,
+                pageable
+            );
+        }
+
+        return repo.findByNicknameContainingIgnoreCase(
+            searchValue,
+            pageable
+        );
+    }
 }
  
