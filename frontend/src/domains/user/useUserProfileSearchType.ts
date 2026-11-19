@@ -1,4 +1,5 @@
 import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
+
 import type { UserProfileType } from "./userType";
 
 export const SEARCH_EXECUTION_MODE = {

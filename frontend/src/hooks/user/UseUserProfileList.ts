@@ -2,19 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { consoleLogger } from "@/analytics/logger/console";
 import { ERROR_MOTION_TYPE } from "@/domains/server/useServerAPIType";
-import type { UsersResponseBody } from "@/domains/user/userType";
 import { NICKNAME_MAX_LEN, NICKNAME_MIN_LEN, TAG_MAX_LEN, TAG_MIN_LEN } from "@/domains/user/userType";
-import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
+import { SEARCH_DEBOUNCE_MS, SEARCH_EXECUTION_MODE, USER_PROFILE_SEARCH_TYPE } from "@/domains/user/useUserProfileSearchType";
 import { INVALID_ERROR_MESSAGE_TYPES } from "@/lib/validation/errorMessage";
 import { hasEmoji, hasInvalidAlphaNumericText, hasInvalidSpecialCharacterStrict, hasWhitespace, isBlank, isEmpty, isLongerThan, isNullOrUndefined, isShorterThan, startsWithNumberText } from "@/lib/validation/validation";
 import { searchUsers } from "@/server/api";
 
+import usePagination from "../server/UsePagination";
 import useServerApi from "../server/UseServerAPI";
 
 import type { UseServerApiParamType } from "@/domains/server/useServerAPIType";
+import type { UsersResponseBody } from "@/domains/user/userType";
 import type { UserProfileListState, UserProfileSearchInfo } from "@/domains/user/useUserProfileSearchType";
-import { SEARCH_DEBOUNCE_MS, SEARCH_EXECUTION_MODE, USER_PROFILE_SEARCH_TYPE } from "@/domains/user/useUserProfileSearchType";
-import usePagination from "../server/UsePagination";
+import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
 
 const validateTag = (searchValue: string): UserProfileSearchInfo => {
     const tag = searchValue.slice(1);
@@ -67,6 +67,7 @@ const validateNickname = (searchValue: string): UserProfileSearchInfo => {
     } else if (isLongerThan(searchValue, NICKNAME_MAX_LEN)) {
         errorCode = INVALID_ERROR_MESSAGE_TYPES.LONGER_THAN;
     }
+
     result.searchValueErrorCode = errorCode;
     return result;
     

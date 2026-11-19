@@ -112,6 +112,7 @@ export const getWhitespaceErrorMessage = (locale: LocaleType) =>
     getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.INVALID_WHITESPACE, locale);
 
 const WHITESPACE_REGEX = /\s/;
+
 export const hasWhitespace = (value: string): boolean => {
     return WHITESPACE_REGEX.test(value);
 };
@@ -334,12 +335,14 @@ export const hasIncompleteKorean = (value: string): boolean => {
 }
 
 const FIRST_CHAR_NUMBER_TEXT_REGEX = /^[0-9]$/;
+
 export const startsWithNumberText = (value: string): boolean => {
     const firstChar = value.charAt(0);
     return FIRST_CHAR_NUMBER_TEXT_REGEX.test(firstChar);
 };
 
 const INVALID_ALPHANUMERIC_TEXT_REGEX = /[^A-Za-z0-9]/;
+
 export const hasInvalidAlphaNumericText = (value: string): boolean => {
     return INVALID_ALPHANUMERIC_TEXT_REGEX.test(value);
 };
