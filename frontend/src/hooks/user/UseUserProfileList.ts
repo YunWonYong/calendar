@@ -13,43 +13,45 @@ import type { UseServerApiParamType } from "@/domains/server/useServerAPIType";
 import type { UserProfileType, UsersResponseBody } from "@/domains/user/userType";
 import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
 
-const RESERVATION_SEARCH_DELAY = {
-    IMMEDIATE: -1,
-    DEBOUNCE: 2000,
-    NONE: -2,
+const SEARCH_EXECUTION_MODE = {
+    NONE: "none",
+    IMMEDIATE: "immediate",
+    DEBOUNCE: "debounce",
 } as const;
 
-type ReservationSearchDelayType = typeof RESERVATION_SEARCH_DELAY[keyof typeof RESERVATION_SEARCH_DELAY];
+type SearchExecutionMode = typeof SEARCH_EXECUTION_MODE[keyof typeof SEARCH_EXECUTION_MODE];
 
-type UserProfileListStateType = {
+const SEARCH_DEBOUNCE_MS = 2_000;
+
+type UserProfileListState = {
     searchValue: string;
     page: number;
     hasNext: boolean;
     limit: number;
     // [TODO] errorCode, errorMessage 정의.
-    errorCode?: InvalidErrorMessageType | string;
+    searchValueErrorCode?: InvalidErrorMessageType | string;
     searchType: "tag" | "nickname",
     list: UserProfileType[];
     empty: boolean;
     // [TODO] errorCode, errorMessage 정의.
     searchApiErrorCode?: string;
-    reservationSearchDelay: ReservationSearchDelayType;
+    searchExecutionMode: SearchExecutionMode;
 };
 
 const TAG_REGEX = new RegExp(`^[A-Za-z0-9]{${TAG_MIN_LEN},${TAG_MAX_LEN}}$`);
 
 const validationTag = (searchValue: string) => {
-    const value = searchValue.slice(1);
+    const tag = searchValue.slice(1);
 
-    if (isNullOrUndefined(value) || isBlank(value)) {
+    if (isNullOrUndefined(tag) || isBlank(tag)) {
         return INVALID_ERROR_MESSAGE_TYPES.EMPTY;
     }
 
-    if (isOutsideLength(value, TAG_MIN_LEN, TAG_MAX_LEN)) {
+    if (isOutsideLength(tag, TAG_MIN_LEN, TAG_MAX_LEN)) {
         return INVALID_ERROR_MESSAGE_TYPES.OUTSIDE_LENGTH;
     }
 
-    if (!TAG_REGEX.test(value)) {
+    if (!TAG_REGEX.test(tag)) {
         return "INVALID_TAG";
     }
 };
@@ -97,7 +99,7 @@ const validationSearcValue = (searchValue: string) => {
 };
 
 const useUserProfileList = () => {
-    const [state, setState] = useState<UserProfileListStateType>({
+    const [state, setState] = useState<UserProfileListState>({
         limit: 20,
         hasNext: false,
         page: 0,
@@ -105,7 +107,7 @@ const useUserProfileList = () => {
         searchType: "nickname",
         empty: true,
         list: [],
-        reservationSearchDelay: RESERVATION_SEARCH_DELAY.NONE,
+        searchExecutionMode: SEARCH_EXECUTION_MODE.NONE,
     });
 
     const isFetchingRef = useRef(false);
@@ -139,9 +141,9 @@ const useUserProfileList = () => {
                 hasNext: false,
                 list: [],
                 searchApiErrorCode: undefined,
-                reservationSearchDelay: isReservationSearch
-                    ? RESERVATION_SEARCH_DELAY.DEBOUNCE
-                    : RESERVATION_SEARCH_DELAY.NONE,
+                searchExecutionMode: isReservationSearch
+                    ? SEARCH_EXECUTION_MODE.DEBOUNCE
+                    : SEARCH_EXECUTION_MODE.NONE,
                 ...validationResult,
             };
         });
@@ -156,7 +158,7 @@ const useUserProfileList = () => {
             setState((old) => {
                 return {
                     ...old,
-                    errorCode: "INVALID_LIMIT_VALUE"
+                    searchValueErrorCode: "INVALID_LIMIT_VALUE"
                 };
             });
             return;
@@ -172,8 +174,8 @@ const useUserProfileList = () => {
                 empty: true,
                 list: [],
                 searchApiErrorCode: undefined,
-                errorCode: undefined,
-                reservationSearchDelay: RESERVATION_SEARCH_DELAY.IMMEDIATE,
+                searchValueErrorCode: undefined,
+                searchExecutionMode: SEARCH_EXECUTION_MODE.IMMEDIATE,
             };
         });
     }, []);
@@ -184,11 +186,11 @@ const useUserProfileList = () => {
         }
 
         setState(old => {
-            if (old.hasNext && isNullOrUndefined(old.searchApiErrorCode) && isNullOrUndefined(old.errorCode)) {
+            if (old.hasNext && isNullOrUndefined(old.searchApiErrorCode) && isNullOrUndefined(old.searchValueErrorCode)) {
                 return {
                     ...old,
                     page: old.page + 1,
-                    reservationSearchDelay: RESERVATION_SEARCH_DELAY.IMMEDIATE,
+                    searchExecutionMode: SEARCH_EXECUTION_MODE.IMMEDIATE,
                 };
             }
 
@@ -200,10 +202,10 @@ const useUserProfileList = () => {
     const serverApiParams = useMemo<UseServerApiParamType<UsersResponseBody>>(() => {
         return {
             api: async (otps) => {
-                if (state.errorCode) {
+                if (state.searchValueErrorCode) {
                     return {
-                        errorCode: state.errorCode
-                            ? state.errorCode
+                        errorCode: state.searchValueErrorCode
+                            ? state.searchValueErrorCode
                             : "INVALID_SEARCH_VALUE",
                     };
                 }
@@ -221,12 +223,12 @@ const useUserProfileList = () => {
             errorMotionType: ERROR_MOTION_TYPE.CUSTOM,
             timeoutMs: 5_000,
         };
-    }, [state.searchValue, state.searchType, state.page, state.limit, state.errorCode]);
+    }, [state.searchValue, state.searchType, state.page, state.limit, state.searchValueErrorCode]);
 
     const { call, isFetch } = useServerApi(serverApiParams);
 
-    const search = useCallback(async () => {
-        if (isFetchingRef.current || state.errorCode) {
+    const executeSearch = useCallback(async () => {
+        if (isFetchingRef.current || state.searchValueErrorCode) {
             return;
         }
         
@@ -237,7 +239,7 @@ const useUserProfileList = () => {
                 return {
                     ...old,
                     ...validationResult,
-                    reservationSearchDelay: RESERVATION_SEARCH_DELAY.NONE
+                    searchExecutionMode: SEARCH_EXECUTION_MODE.NONE
                 };
             });
             return;
@@ -258,7 +260,7 @@ const useUserProfileList = () => {
                         list: [],
                         searchApiErrorCode : response.data.errorCode,
                         isFetch: false,
-                        reservationSearchDelay: RESERVATION_SEARCH_DELAY.NONE
+                        searchExecutionMode: SEARCH_EXECUTION_MODE.NONE
                     };
                 });
                 return;
@@ -275,7 +277,7 @@ const useUserProfileList = () => {
                         : [...old.list, ...list],
                     searchApiErrorCode: undefined,
                     isFetch: false,
-                    reservationSearchDelay: RESERVATION_SEARCH_DELAY.NONE
+                    searchExecutionMode: SEARCH_EXECUTION_MODE.NONE
                 }));
             }
         } finally {
@@ -286,7 +288,7 @@ const useUserProfileList = () => {
                 reservationSearchTicker.current = undefined;
             }
         }
-    }, [call, state.searchValue, state.errorCode]);
+    }, [call, state.searchValue, state.searchValueErrorCode]);
 
     const resetPage = useCallback(async () => {
         if (isFetchingRef.current) {
@@ -300,7 +302,7 @@ const useUserProfileList = () => {
                 empty: true,
                 hasNext: false,
                 page: 0,
-                reservationSearchDelay: RESERVATION_SEARCH_DELAY.IMMEDIATE
+                searchExecutionMode: SEARCH_EXECUTION_MODE.IMMEDIATE
             };
         });
     }, []);
@@ -315,34 +317,34 @@ const useUserProfileList = () => {
             reservationSearchTicker.current = undefined;
         }
 
-        if (state.reservationSearchDelay !== RESERVATION_SEARCH_DELAY.NONE) {
-            if (state.reservationSearchDelay === RESERVATION_SEARCH_DELAY.IMMEDIATE) {
-                search();
+        if (state.searchExecutionMode !== SEARCH_EXECUTION_MODE.NONE) {
+            if (state.searchExecutionMode === SEARCH_EXECUTION_MODE.IMMEDIATE) {
+                executeSearch();
                 return;
             }
 
             reservationSearchTicker.current = setTimeout(() => {
                 reservationSearchTicker.current = undefined;
-                setState((old) => ({ ...old, reservationSearchDelay: RESERVATION_SEARCH_DELAY.NONE, }));
-                search();
-            }, state.reservationSearchDelay);
+                setState((old) => ({ ...old, searchExecutionMode: SEARCH_EXECUTION_MODE.NONE, }));
+                executeSearch();
+            }, SEARCH_DEBOUNCE_MS);
         }
-    }, [search, isFetch, state.reservationSearchDelay]);
+    }, [executeSearch, isFetch, state.searchExecutionMode]);
 
     consoleLogger.debug("UseUserProfileList\n\t", state);
     return {
         page: state.page,
         searchValue: state.searchValue,
         hasNext: state.hasNext,
-        errorCode: state.errorCode,
+        errorCode: state.searchValueErrorCode,
         searchType: state.searchType,
         list: state.list,
         empty: state.empty,
         searchApiErrorCode: state.searchApiErrorCode,
-        isReservationSearch: state.reservationSearchDelay !== RESERVATION_SEARCH_DELAY.NONE,
+        isSearchScheduled: state.searchExecutionMode !== SEARCH_EXECUTION_MODE.NONE,
         isFetch,
         handlers: {
-            search,
+            search: executeSearch,
             resetPage,
             nextPage,
             changeLimit,
