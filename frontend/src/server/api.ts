@@ -6,6 +6,7 @@ import serverApiClient from "./client";
 import type { PlansResponseBody } from "@/domains/plan/planResponseBodyType";
 import type { AuthenticateApiParameterType, ServerApiClientOptions } from "@/domains/server/serverType";
 import type { UsersResponseBody } from "@/domains/user/userType";
+import type { UserProfileSearchType } from "@/domains/user/useUserProfileSearchType";
 
 export const getLoginPath = (authProvider: string) => 
     serverApiClient.getApiUrl(`/oauth2/authorization/${authProvider}`);
@@ -43,7 +44,7 @@ export const createGroup = async (body: FormData, opts?: ServerApiClientOptions)
 
 type SearchUsersParams = {
     searchValue: string;
-    searchType?: "nickname" | "tag";
+    searchType?: UserProfileSearchType;
     page?: number;
     limit?: number;
 };
