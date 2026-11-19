@@ -2,103 +2,82 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { consoleLogger } from "@/analytics/logger/console";
 import { ERROR_MOTION_TYPE } from "@/domains/server/useServerAPIType";
+import type { UsersResponseBody } from "@/domains/user/userType";
 import { NICKNAME_MAX_LEN, NICKNAME_MIN_LEN, TAG_MAX_LEN, TAG_MIN_LEN } from "@/domains/user/userType";
+import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
 import { INVALID_ERROR_MESSAGE_TYPES } from "@/lib/validation/errorMessage";
-import { hasEmoji, hasInvalidSpecialCharacterStrict, isBlank, isNullOrUndefined, isNumberText, isOutsideLength } from "@/lib/validation/validation";
+import { hasEmoji, hasInvalidAlphaNumericText, hasInvalidSpecialCharacterStrict, hasWhitespace, isBlank, isEmpty, isLongerThan, isNullOrUndefined, isShorterThan, startsWithNumberText } from "@/lib/validation/validation";
 import { searchUsers } from "@/server/api";
 
 import useServerApi from "../server/UseServerAPI";
 
 import type { UseServerApiParamType } from "@/domains/server/useServerAPIType";
-import type { UserProfileType, UsersResponseBody } from "@/domains/user/userType";
-import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
+import type { UserProfileListState, UserProfileSearchInfo } from "@/domains/user/useUserProfileSearchType";
+import { SEARCH_DEBOUNCE_MS, SEARCH_EXECUTION_MODE, USER_PROFILE_SEARCH_TYPE } from "@/domains/user/useUserProfileSearchType";
 import usePagination from "../server/UsePagination";
 
-const SEARCH_EXECUTION_MODE = {
-    NONE: "none",
-    IMMEDIATE: "immediate",
-    DEBOUNCE: "debounce",
-} as const;
-
-type SearchExecutionMode = typeof SEARCH_EXECUTION_MODE[keyof typeof SEARCH_EXECUTION_MODE];
-
-const SEARCH_DEBOUNCE_MS = 300;
-
-type UserProfileSearchInfo = {
-    searchValue: string;
-    // [TODO] errorCode, errorMessage 정의.
-    searchValueErrorCode?: InvalidErrorMessageType | string;
-    searchType: "tag" | "nickname";
-};
-
-type UserProfileSearchAPIInfo = {
-    // [TODO] errorCode, errorMessage 정의.
-    searchApiErrorCode?: string;
-    searchExecutionMode: SearchExecutionMode;
-};
-
-type UserProfileListState = {
-    list: UserProfileType[];
-} & UserProfileSearchInfo & UserProfileSearchAPIInfo;
-
-const TAG_REGEX = new RegExp(`^[A-Za-z0-9]{${TAG_MIN_LEN},${TAG_MAX_LEN}}$`);
-
-const validateTag = (searchValue: string) => {
+const validateTag = (searchValue: string): UserProfileSearchInfo => {
     const tag = searchValue.slice(1);
+    let errorCode: InvalidErrorMessageType | undefined = undefined;
 
-    if (isNullOrUndefined(tag) || isBlank(tag)) {
-        return INVALID_ERROR_MESSAGE_TYPES.EMPTY;
+    const result: UserProfileSearchInfo = {
+        searchValue,
+        searchType: USER_PROFILE_SEARCH_TYPE.TAG,
+        searchValueErrorCode: undefined,
+        searchValueMinLen: TAG_MIN_LEN,
+        searchValueMaxLen: TAG_MAX_LEN
+    };
+
+    if (isEmpty(tag)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.EMPTY;
+    } else if (hasWhitespace(tag)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.WHITESPACE;
+    } else if (hasInvalidAlphaNumericText(tag)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.INVALID_ALPHANUMERIC;
+    } else if (isShorterThan(tag, TAG_MIN_LEN)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.SHORTER_THAN;
+    } else if (isLongerThan(tag, TAG_MAX_LEN)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.LONGER_THAN;
     }
 
-    if (isOutsideLength(tag, TAG_MIN_LEN, TAG_MAX_LEN)) {
-        return INVALID_ERROR_MESSAGE_TYPES.OUTSIDE_LENGTH;
-    }
-
-    if (!TAG_REGEX.test(tag)) {
-        return "INVALID_TAG";
-    }
+    result.searchValueErrorCode = errorCode;
+    return result;
 };
 
-const validateNickname = (searchValue: string) => {
+const validateNickname = (searchValue: string): UserProfileSearchInfo => {
+    let errorCode: InvalidErrorMessageType | undefined = undefined;
+    const result: UserProfileSearchInfo = {
+        searchValue,
+        searchType: USER_PROFILE_SEARCH_TYPE.NICKNAME,
+        searchValueErrorCode: undefined,
+        searchValueMinLen: NICKNAME_MIN_LEN,
+        searchValueMaxLen: NICKNAME_MAX_LEN
+    };
+    
     if (isNullOrUndefined(searchValue) || isBlank(searchValue)) {
-        return INVALID_ERROR_MESSAGE_TYPES.EMPTY;
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.EMPTY;
+    } else if (startsWithNumberText(searchValue)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.FIRST_CHAR_NUMBER;
+    } else if (hasEmoji(searchValue)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.EMOJI;
+    } else if (hasInvalidSpecialCharacterStrict(searchValue)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.INVALID_SPECIAL_CHARACTER_STRICT;
+    } else if (isShorterThan(searchValue, NICKNAME_MIN_LEN)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.SHORTER_THAN;
+    } else if (isLongerThan(searchValue, NICKNAME_MAX_LEN)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.LONGER_THAN;
     }
-
-    const firstChar = searchValue.charAt(0);
-
-    if (isNumberText(firstChar)) {
-        return "INVALID_FIRST_CHAR";
-    }
-
-    if (hasEmoji(searchValue)) {
-        return INVALID_ERROR_MESSAGE_TYPES.EMOJI;
-    }
-
-    if (hasInvalidSpecialCharacterStrict(searchValue)) {
-        return INVALID_ERROR_MESSAGE_TYPES.SPECIAL_CHARACTER_STRICT;
-    }
-
-    if (isOutsideLength(searchValue, NICKNAME_MIN_LEN, NICKNAME_MAX_LEN)) {
-        return INVALID_ERROR_MESSAGE_TYPES.OUTSIDE_LENGTH;
-    }
+    result.searchValueErrorCode = errorCode;
+    return result;
+    
 };
 
 const validateSearchValue = (searchValue: string): UserProfileSearchInfo => {
-    let searchType: "tag" | "nickname" = "nickname";
-    let errorCode: string | undefined = undefined;
-
     if ("#" === searchValue.charAt(0)) {
-        errorCode = validateTag(searchValue);
-        searchType = "tag";
-    } else {
-        errorCode = validateNickname(searchValue);
+        return validateTag(searchValue);
     }
-
-    return {
-        searchType,
-        searchValueErrorCode: errorCode,
-        searchValue,
-    };
+    
+    return validateNickname(searchValue);
 };
 
 const useUserProfileList = () => {
@@ -108,6 +87,8 @@ const useUserProfileList = () => {
         searchValue: "",
         searchType: "nickname",
         searchExecutionMode: SEARCH_EXECUTION_MODE.NONE,
+        searchValueMinLen: NICKNAME_MIN_LEN,
+        searchValueMaxLen: NICKNAME_MAX_LEN,
     });
 
     const isFetchingRef = useRef(false);
