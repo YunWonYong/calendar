@@ -20,7 +20,7 @@ export const isValidFullName = (fullName: string): InvalidErrorMessageType | nul
     }
 
     if (hasInvalidSpecialCharacterStrict(fullName)) {
-        return INVALID_ERROR_MESSAGE_TYPES.SPECIAL_CHARACTER_STRICT;
+        return INVALID_ERROR_MESSAGE_TYPES.INVALID_SPECIAL_CHARACTER_STRICT;
     }
 
     if (hasConsecutiveWhitespace(fullName)) {
@@ -48,7 +48,7 @@ export const isValidShortName = (shortName: string): InvalidErrorMessageType | n
     }
 
     if (hasInvalidSpecialCharacterStrict(shortName)) {
-        return INVALID_ERROR_MESSAGE_TYPES.SPECIAL_CHARACTER_STRICT;
+        return INVALID_ERROR_MESSAGE_TYPES.INVALID_SPECIAL_CHARACTER_STRICT;
     }
 
     if (hasConsecutiveWhitespace(shortName)) {

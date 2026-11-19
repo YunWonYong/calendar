@@ -14,6 +14,25 @@ export const hasEmoji = (value: string) => EMOJI_REGEX.test(value);
 export const getEmojiErrorMessage = (locale?: LocaleType) => 
     getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.EMOJI, locale);
 
+/**
+ * Unicode 구두점 및 기호가 포함되어 있는지 확인합니다.
+ *
+ * 검사 대상:
+ * - Unicode 구두점 (Punctuation)
+ * - Unicode 기호 (Symbol)
+ * - 일반적인 이모지 기호
+ *
+ * 한글, 영문, 숫자, 한자, 히라가나, 가타카나 등 문자는 허용합니다.
+ *
+ * @param value 검사할 문자열
+ * @returns 구두점 또는 기호가 포함되어 있으면 true
+ */
+const SPECIAL_CHARACTER_REGEX = /[\p{P}\p{S}]/u;
+
+export const hasSpecialCharacter = (value: string): boolean => {
+    return SPECIAL_CHARACTER_REGEX.test(value);
+};
+
 const INVALID_SPECIAL_CHARACTER_REGEX = /[\[\]{}\\|`";:=^*<>,]/;
 /**
  * 일반적으로 허용하지 않는 특수문자가 포함되어 있는지 확인합니다.
@@ -28,7 +47,7 @@ export const hasInvalidSpecialCharacter = (value: string) =>
     INVALID_SPECIAL_CHARACTER_REGEX.test(value);
 
 export const getSpecialCharacterErrorMessage = (locale?: LocaleType) => 
-    getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.SPECIAL_CHARACTER, locale);
+    getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.INVALID_SPECIAL_CHARACTER, locale);
 
 const ALLOWED_SPECIAL_CHARACTERS = new Set([
     "@",
@@ -58,7 +77,7 @@ const ALLOWED_SPECIAL_CHARACTERS = new Set([
 export const hasInvalidSpecialCharacterStrict = (value: string) => {
     for (const char of value) {
         if (
-            /\p{P}|\p{S}/u.test(char) &&
+            hasSpecialCharacter(char) &&
             !ALLOWED_SPECIAL_CHARACTERS.has(char)
         ) {
             return true;
@@ -69,7 +88,7 @@ export const hasInvalidSpecialCharacterStrict = (value: string) => {
 };
 
 export const getSpecialCharacterStrictErrorMessage = (locale?: LocaleType) => 
-    getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.SPECIAL_CHARACTER_STRICT, locale);
+    getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.INVALID_SPECIAL_CHARACTER_STRICT, locale);
 
 /**
  * 일반 공백(" ")을 제외한 금지된 whitespace가 포함되어 있는지 확인합니다.
@@ -90,7 +109,12 @@ export const hasInvalidWhitespace = (value: string) =>
     INVALID_WHITESPACE_REGEX.test(value);
 
 export const getWhitespaceErrorMessage = (locale: LocaleType) => 
-    getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.WHITESPACE, locale);
+    getInvalidErrorMessageByLocale(INVALID_ERROR_MESSAGE_TYPES.INVALID_WHITESPACE, locale);
+
+const WHITESPACE_REGEX = /\s/;
+export const hasWhitespace = (value: string): boolean => {
+    return WHITESPACE_REGEX.test(value);
+};
 
 /**
  * 모든 whitespace가 연속으로 2개 이상 포함되어 있는지 확인합니다.
@@ -308,3 +332,14 @@ export const hasIncompleteKorean = (value: string): boolean => {
 
     return INCOMPLETE_KOREAN_REGEX.test(value);
 }
+
+const FIRST_CHAR_NUMBER_TEXT_REGEX = /^[0-9]$/;
+export const startsWithNumberText = (value: string): boolean => {
+    const firstChar = value.charAt(0);
+    return FIRST_CHAR_NUMBER_TEXT_REGEX.test(firstChar);
+};
+
+const INVALID_ALPHANUMERIC_TEXT_REGEX = /[^A-Za-z0-9]/;
+export const hasInvalidAlphaNumericText = (value: string): boolean => {
+    return INVALID_ALPHANUMERIC_TEXT_REGEX.test(value);
+};
