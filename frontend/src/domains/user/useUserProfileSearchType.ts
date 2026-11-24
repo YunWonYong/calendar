@@ -19,7 +19,7 @@ export const USER_PROFILE_SEARCH_TYPE = {
 
 export type UserProfileSearchType = typeof USER_PROFILE_SEARCH_TYPE[keyof typeof USER_PROFILE_SEARCH_TYPE];
 
-export type UserProfileSearchInfo = {
+export type UserProfileSearchData = {
     searchValue: string;
     searchValueErrorCode?: InvalidErrorMessageType;
     searchType: UserProfileSearchType;
@@ -27,7 +27,7 @@ export type UserProfileSearchInfo = {
     searchValueMaxLen: number;
 };
 
-export type UserProfileSearchAPIInfo = {
+export type UserProfileSearchAPIData = {
     // [TODO] errorCode, errorMessage 정의.
     searchApiErrorCode?: string;
     searchExecutionMode: SearchExecutionMode;
@@ -35,4 +35,35 @@ export type UserProfileSearchAPIInfo = {
 
 export type UserProfileListState = {
     list: UserProfileType[];
-} & UserProfileSearchInfo & UserProfileSearchAPIInfo;
+} & UserProfileSearchData & UserProfileSearchAPIData;
+
+
+export type UserProfilePagingInfo = {
+    page: number;
+    hasNext: boolean;
+    handlers: {
+        nextPage: () => void;
+    };
+};
+
+export type UserProfileSearchInfo = {
+    handlers: {
+        resetPage: () => void;
+        executeSearch: () => Promise<void>;
+        changeSearchValue: (searchValue: string) => void;
+    };
+    
+} & UserProfileSearchData;
+
+export type UserProfileSearchApiInfo = {
+    list: UserProfileType[];
+    isFetch: boolean;
+    isEmpty: boolean;
+    isSearchScheduled: boolean;
+} & UserProfileSearchAPIData;
+
+export type UseUserProfileListValue = {
+    pagingInfo: UserProfilePagingInfo;
+    searchInfo: UserProfileSearchInfo;
+    searchApiInfo: UserProfileSearchApiInfo;
+};

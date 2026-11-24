@@ -13,14 +13,14 @@ import useServerApi from "../server/UseServerAPI";
 
 import type { UseServerApiParamType } from "@/domains/server/useServerAPIType";
 import type { UsersResponseBody } from "@/domains/user/userType";
-import type { UserProfileListState, UserProfileSearchInfo } from "@/domains/user/useUserProfileSearchType";
+import type { UserProfileListState, UserProfilePagingInfo, UserProfileSearchApiInfo, UserProfileSearchData, UserProfileSearchInfo, UseUserProfileListValue } from "@/domains/user/useUserProfileSearchType";
 import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
 
-const validateTag = (searchValue: string): UserProfileSearchInfo => {
+const validateTag = (searchValue: string): UserProfileSearchData => {
     const tag = searchValue.slice(1);
     let errorCode: InvalidErrorMessageType | undefined = undefined;
 
-    const result: UserProfileSearchInfo = {
+    const result: UserProfileSearchData = {
         searchValue,
         searchType: USER_PROFILE_SEARCH_TYPE.TAG,
         searchValueErrorCode: undefined,
@@ -44,9 +44,9 @@ const validateTag = (searchValue: string): UserProfileSearchInfo => {
     return result;
 };
 
-const validateNickname = (searchValue: string): UserProfileSearchInfo => {
+const validateNickname = (searchValue: string): UserProfileSearchData => {
     let errorCode: InvalidErrorMessageType | undefined = undefined;
-    const result: UserProfileSearchInfo = {
+    const result: UserProfileSearchData = {
         searchValue,
         searchType: USER_PROFILE_SEARCH_TYPE.NICKNAME,
         searchValueErrorCode: undefined,
@@ -73,7 +73,7 @@ const validateNickname = (searchValue: string): UserProfileSearchInfo => {
     
 };
 
-const validateSearchValue = (searchValue: string): UserProfileSearchInfo => {
+const validateSearchValue = (searchValue: string): UserProfileSearchData => {
     if ("#" === searchValue.charAt(0)) {
         return validateTag(searchValue);
     }
@@ -125,22 +125,22 @@ const useUserProfileList = () => {
         }));
     }, [handlers.resetPage]);
 
-    const changeLimit = useCallback((limit: number) => {
-        if (isFetchingRef.current) {
-            return;
-        }
+    // const changeLimit = useCallback((limit: number) => {
+    //     if (isFetchingRef.current) {
+    //         return;
+    //     }
         
-        if (handlers.changeLimit(limit)) {
-            setState((old) => {
-                return {
-                    ...old,
-                    list: [],
-                    searchApiErrorCode: undefined,
-                    searchExecutionMode: SEARCH_EXECUTION_MODE.IMMEDIATE,
-                };
-            });
-        }
-    }, [handlers.changeLimit]);
+    //     if (handlers.changeLimit(limit)) {
+    //         setState((old) => {
+    //             return {
+    //                 ...old,
+    //                 list: [],
+    //                 searchApiErrorCode: undefined,
+    //                 searchExecutionMode: SEARCH_EXECUTION_MODE.IMMEDIATE,
+    //             };
+    //         });
+    //     }
+    // }, [handlers.changeLimit]);
 
     const nextPage = useCallback(() => {
         if (
@@ -161,7 +161,7 @@ const useUserProfileList = () => {
 
     }, [handlers.nextPage, hasNext, state.searchApiErrorCode, state.searchValueErrorCode]);
 
-    const resetPage = useCallback(async () => {
+    const resetPage = useCallback(() => {
         if (isFetchingRef.current) {
             return;
         }
@@ -291,25 +291,77 @@ const useUserProfileList = () => {
     }, [executeSearch, isFetch, state.searchExecutionMode]);
 
     consoleLogger.debug("UseUserProfileList\n\t", state);
-    return {
-        page: page,
-        searchValue: state.searchValue,
-        hasNext: hasNext,
-        errorCode: state.searchValueErrorCode,
-        searchType: state.searchType,
-        list: state.list,
-        isEmpty: state.list.length === 0,
-        searchApiErrorCode: state.searchApiErrorCode,
-        isSearchScheduled: state.searchExecutionMode !== SEARCH_EXECUTION_MODE.NONE,
-        isFetch,
-        handlers: {
-            search: executeSearch,
-            resetPage,
-            nextPage,
-            changeLimit,
+    const pagingInfo = useMemo<UserProfilePagingInfo>(() => {
+        return {
+            page,
+            hasNext,
+            handlers: {
+                nextPage
+            },
+        };
+    }, [page, hasNext, nextPage]);
+
+    const searchInfo = useMemo<UserProfileSearchInfo>(
+        () => {
+            return {
+                searchValue: state.searchValue,
+                searchValueErrorCode: state.searchValueErrorCode, 
+                searchType: state.searchType, 
+                searchValueMinLen: state.searchValueMinLen,
+                searchValueMaxLen: state.searchValueMaxLen, 
+                handlers: {
+                    executeSearch, 
+                    changeSearchValue,
+                    resetPage
+                },
+            };
+        }, 
+        [
+            state.searchValue,
+            state.searchValueErrorCode, 
+            state.searchType, 
+            state.searchValueMinLen,
+            state.searchValueMaxLen, 
+            executeSearch, 
             changeSearchValue,
-        },
-    };
+            resetPage
+        ]
+    );
+
+    const searchApiInfo = useMemo<UserProfileSearchApiInfo>(
+        () => {
+            return {
+                isFetch,
+                list: state.list,
+                isEmpty: state.list.length === 0,
+                searchApiErrorCode: state.searchApiErrorCode,
+                searchExecutionMode: state.searchExecutionMode,
+                isSearchScheduled: state.searchExecutionMode !== SEARCH_EXECUTION_MODE.NONE,
+            };
+        }, 
+        [
+            isFetch,
+            state.list,
+            state.searchApiErrorCode,
+            state.searchExecutionMode,
+        ]
+    );
+
+    const value = useMemo<UseUserProfileListValue>(
+        () => {
+            return {
+                pagingInfo,
+                searchInfo,
+                searchApiInfo
+            };
+        }, 
+        [
+            pagingInfo,
+            searchInfo,
+            searchApiInfo
+        ]
+    );
+    return value;
 };
 
 export default useUserProfileList;
