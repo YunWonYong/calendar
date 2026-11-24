@@ -7,10 +7,18 @@
     flex-direction: column;
 }
 
-.search_box {
+.search_input_box_wrap {
     display: flex;
-    align-items: center;
+    justify-content: center;
+    flex-direction: column;
     gap: 2px;
+}
+
+.search_input_box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
 }
 
 .search_container {
@@ -21,6 +29,16 @@
     width: 100%;
     box-sizing: border-box;
     font-size: 1.5rem;
+}
+
+.search_input_error_box {
+    height: 1rem;
+    text-align: center;
+}
+
+.search_input_error {
+    font-size: 0.8rem;
+    color: var(--error-text-color);
 }
 
 .search_result_container {

@@ -1,63 +1,56 @@
 import type { FC } from "react";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 
 import Button from "@/components/Button";
 import { TextInput } from "@/components/form/TextInput";
 import { BUTTON_SIZE } from "@/domains/button/buttonType";
 import useUserProfileList from "@/hooks/user/UseUserProfileList";
 
-import styles from "./GroupMemberSearchBox.module.css";
+import styles from "./GroupMembersSearchBox.module.css";
 
+import type { LocaleType } from "@/domains/locale/locale";
 import type { UserProfileSearchInfo } from "@/domains/user/useUserProfileSearchType";
+import useLocale from "@/hooks/locale/useLocale";
+import { getInvalidErrorMessageByLocale } from "@/lib/validation/errorMessage";
 
 const GroupMembersSearchBox = () => {
+    const { locale } = useLocale();
     const { searchInfo, searchApiInfo } = useUserProfileList();
-    // const [showSearchResultContainer, setShowSearchResultContainer] = useState(false);
     return (
         <div
             className={ styles.searchBoxWrap }
         >
-            <SearchBox
+            <SearchInputBox
+                locale={ locale }
                 info={ searchInfo }
-                isEmpty={ searchApiInfo.isEmpty }
             />
-
-            {/* {
-                showSearchResultContainer &&
-                    <div
-                        className={ styles.searchResultContainer }
-                    >
-                            {
-                                page === 0 && (isFetch || isSearchScheduled || isEmpty || searchApiErrorCode)
-                                    ?   isFetch || isSearchScheduled 
-                                            ?   <LoadingComponent />
-                                            :   <SearchFailedResult 
-                                                    searchApiErrorCode={ searchApiErrorCode }
-                                                />
-                                    :   <UserProfileList 
-                                            userProfileList={ list }
-                                            isEmpty={ isEmpty }
-                                            searchApiErrorCode={ searchApiErrorCode }
-                                            isFetch={ isFetch }
-                                            hasNext={ hasNext }
-                                            nextPage={ handlers.nextPage }
-                                        />
-                            }
-                    </div>
-            } */}
+            
         </div>
     );
 };
 
-const SearchBox: FC<{ info: UserProfileSearchInfo; isEmpty: boolean;  }> = memo(({ info, isEmpty }) => {
+const SearchInputBox: FC<{ info: UserProfileSearchInfo; locale: LocaleType;}> = memo(({ locale, info }) => {
     const { searchValue, searchValueMaxLen, searchValueMinLen, searchValueErrorCode } = info;
     const { handlers } = info;
+    const errorMessage = useMemo(() => {
+        if (searchValueErrorCode) {
+            return getInvalidErrorMessageByLocale(
+                searchValueErrorCode,
+                locale,
+                {
+                    maxLength: searchValueMaxLen, 
+                    minLength: searchValueMinLen,
+                }
+            );
+        }
+    }, [locale, searchValueErrorCode, searchValueMaxLen, searchValueMinLen]);
     return (
         <div
-            className={ styles.searchBox }
+            className={ styles.searchInputBoxWrap }
         >
-            <div>
-
+            <div
+                className={ styles.searchInputBox }
+            >
                 <TextInput
                     type="text" 
                     id="searchText"
@@ -72,62 +65,34 @@ const SearchBox: FC<{ info: UserProfileSearchInfo; isEmpty: boolean;  }> = memo(
                     minLength={ searchValueMinLen }
                     max={ searchValueMaxLen }
                     maxLength={ searchValueMaxLen }
-
+                    autoComplete="off"
                 />
                 <Button
                     eventName="GROUP_MEMBERS_SEARCH"
                     size={ BUTTON_SIZE.MEDIUM }
-                    onClick={() => {
-                        if (searchValueErrorCode) {
-                            return;
-                        }
-
-                        if (!isEmpty) {
-                            handlers.resetPage();
-                            return;
-                        }
-                        
-                        handlers.executeSearch();
-                    }}
+                    onClick={ handlers.executeSearch }
                 >
                     검색
                 </Button>
             </div>
-            <div>
+            <div
+                className={ styles.searchInputErrorBox }
+            >
                 {
-                    searchValueErrorCode
+                    errorMessage
+                        &&
+                            <span
+                                className={ styles.searchInputError }
+                            >
+                                {
+                                    errorMessage
+                                }
+                            </span>
                 }
             </div>
         </div>
     );
 });
-
-// const SearchFailedResult: FC<SearchFailedResultProps> = ({ searchApiErrorCode }) => {
-//     return (
-//         <div
-//             className={ styles.searchFailedResultContainer }
-//         >
-//             {
-//                 searchApiErrorCode
-//                     ?   <div
-//                             className={ styles.searchFailedErrorMessageBox }
-//                         >
-//                             <h3>
-//                                 검색을 실패했습니다.
-//                             </h3>
-//                             <p>
-//                                 {
-//                                     searchApiErrorCode
-//                                 }
-//                             </p>
-//                         </div>
-//                     :   <div>
-//                             검색 결과가 없습니다.
-//                         </div>
-//             }
-//         </div>
-//     );
-// };
 
 // type UserProfileListProps = {
 //     userProfileList: UserProfileType[];
