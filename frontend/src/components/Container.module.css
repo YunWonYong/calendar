@@ -7,44 +7,36 @@
     min-width: 0;
     min-height: 0;
 
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-}
 
-.container::-webkit-scrollbar {
-    display: none;
-    width: 5px;
-    height: 5px;
+    /* 표준 속성: Chrome 121+, Firefox, Safari 18.2+ */
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;   /* 평소엔 thumb 투명 */
 }
 
 .container[data-is-scrolling="true"] {
-    scrollbar-width: thin;
-    -ms-overflow-style: thin;
+    scrollbar-color: var(--bg-color-muted) transparent;   /* thumb, track */
 }
 
-.container[data-is-scrolling="true"]::-webkit-scrollbar {
-    display: block;
-    background-color: var(--bg-color);
-}
+/* 표준 속성을 모르는 구형 브라우저용 fallback */
+@supports not (scrollbar-width: thin) {
+    .container::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+    }
 
-.container::-webkit-scrollbar-track {
-    background-color: transparent;
-}
+    .container::-webkit-scrollbar-track,
+    .container::-webkit-scrollbar-corner {
+        background-color: transparent;
+    }
 
-.container::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background-color: var(--bg-color-muted);
-}
+    .container::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background-color: transparent;
+    }
 
-.container::-webkit-scrollbar-thumb:hover {
-    border-radius: 999px;
-    background-color: var(--bg-color);
-}
-
-.container::-webkit-scrollbar-corner {
-    background-color: transparent;
+    .container[data-is-scrolling="true"]::-webkit-scrollbar-thumb {
+        background-color: var(--bg-color-muted);
+    }
 }
