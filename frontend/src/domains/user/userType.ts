@@ -6,6 +6,14 @@ export const NICKNAME_MAX_LEN = 12;
 export const TAG_MIN_LEN = 2;
 export const TAG_MAX_LEN = 8;
 
+export const USER_PROFILE_IMAGE_TYPE = {
+    URL: "URL",
+    ID: "ID"
+} as const;
+
+export type UserProfileImageType = 
+    typeof USER_PROFILE_IMAGE_TYPE[keyof typeof USER_PROFILE_IMAGE_TYPE];
+
 export type UserInfo = {
     email: string;
     id: number;
@@ -14,7 +22,7 @@ export type UserInfo = {
     planId: PlanTypeIds;
     planType: PlanTypes;
     profileImage: string;
-    profileImageType: "URL" | "ID";
+    profileImageType: UserProfileImageType;
     tel: string;
 };
 
@@ -23,7 +31,7 @@ export type UserProfileType = {
     tag: string;
     nickname: string;
     profileImage: string;
-    profileImageType: "URL" | "ID";
+    profileImageType: UserProfileImageType;
 };
 
 export type UsersResponseBody = {

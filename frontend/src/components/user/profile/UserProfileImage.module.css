@@ -1,0 +1,14 @@
+.wrap {
+    overflow: hidden;
+    width: 64px;
+    height: 64px;
+}
+
+.wrap[data-size="small"] {
+    width: 32px;
+    height: 32px;
+}
+
+.wrap[data-type="cycle"] {
+    border-radius: 50%;
+}
