@@ -47,7 +47,7 @@ const UserCards: FC<MemberCardsProps> = ({ members, modifyMember, removeMember }
                 members && members.length > 0 && members.map((member) => {
                     return (
                         <UserCard 
-                            key={ member.id }
+                            key={ member.userId }
                             member={ member }
                             modifyMember={ modifyMember }
                             removeMember={() => {
@@ -55,7 +55,7 @@ const UserCards: FC<MemberCardsProps> = ({ members, modifyMember, removeMember }
                                     return;
                                 }
 
-                                removeMember(member.id)
+                                removeMember(member.userId)
                             }}
                         />
                     );

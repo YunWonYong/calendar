@@ -26,7 +26,7 @@ export const GROUP_MEMBER_MANIPULATION_TYPES = {
 export type GroupMemberManipulationType = typeof GROUP_MEMBER_MANIPULATION_TYPES[keyof typeof GROUP_MEMBER_MANIPULATION_TYPES];
 
 export type GroupMemberType = {
-    id: number;
+    userId: number;
     type: GroupMemberTypes;
     tag: string;
     nickname: string;

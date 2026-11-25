@@ -41,7 +41,7 @@ const getFormDataMember = (members: GroupMemberFormDataType[], memberUserId: num
     return getMember(memberUserId, members);
 };
 
-const getMember = <T extends { id: number }> (memberUserId: number, members?: T[]) => {
+const getMember = <T extends { userId: number }> (memberUserId: number, members?: T[]) => {
     if (isNullOrUndefined(members)) {
         return;
     }
@@ -52,7 +52,7 @@ const getMember = <T extends { id: number }> (memberUserId: number, members?: T[
     while (i < size) {
         const member = members[i++];
 
-        if (member.id === memberUserId) {
+        if (member.userId === memberUserId) {
             return member;
         }
     }
@@ -62,7 +62,7 @@ const updateFormDataMember = (formData: GroupMembersFormData, memberFormData: Gr
     return {
         ...formData,
         members: formData.members.map(oldMember => {
-            if (oldMember.id === memberFormData.id) {
+            if (oldMember.userId === memberFormData.userId) {
                 return memberFormData;
             }
 
@@ -90,27 +90,27 @@ const checkDirty = (changeMembers: GroupChangeMembersType) => {
 };
 
 const equalsMember = (member1: GroupMemberType, member2: GroupMemberType) => {
-    return member1.id === member2.id 
+    return member1.userId === member2.userId 
         &&  member1.status === member2.status
         &&  member1.type === member2.type;
 };
 
 const newMember = (state: GroupMembersFormState, member: GroupMemberType) => {
     let formData = state.formData;
-    const oldMember = getFormDataMember(formData.members, member.id);
+    const oldMember = getFormDataMember(formData.members, member.userId);
 
     if (!isNullOrUndefined(oldMember) && oldMember.manipulationType !== GROUP_MEMBER_MANIPULATION_TYPES.REMOVE) {
         return state;
     }
 
     let changeMembers: GroupChangeMembersType = state.changeMembers;
-    const originMember = getOriginMember(member.id, state.oldFormData);
+    const originMember = getOriginMember(member.userId, state.oldFormData);
 
     if (isNullOrUndefined(originMember)) {
         // 신규 데이터 추가 로직.
         changeMembers = {
             ...changeMembers,
-            [member.id]: {
+            [member.userId]: {
                 type: GROUP_MEMBER_MANIPULATION_TYPES.NEW,
                 data: member
             },
@@ -130,7 +130,7 @@ const newMember = (state: GroupMembersFormState, member: GroupMemberType) => {
         );
     } else {
         // 기존 데이터를 삭제 후 되돌릴 때 처리 로직.
-        changeMembers = removeChangeMembers(changeMembers, originMember.id);
+        changeMembers = removeChangeMembers(changeMembers, originMember.userId);
         const setFormData = isNullOrUndefined(oldMember) 
             ?   addFormDataMember
             :   updateFormDataMember;
@@ -165,7 +165,7 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
     
     if (oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.NEW) {
         // 신규로 추가한 멤버인 경우엔 서버로 보낼 데이터에선 삭제.
-        changeMembers = removeChangeMembers(changeMembers, oldMember.id);
+        changeMembers = removeChangeMembers(changeMembers, oldMember.userId);
     } else if (!isNullOrUndefined(originMember)) {
         // NEW가 아닌 경우엔 무조건 originMember가 있어서 REMOVE 처리하면 됨.
         changeMembers = {
@@ -195,20 +195,20 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
 
 const modifyMember = (state: GroupMembersFormState, member: GroupMemberType) => {
     let formData = state.formData;
-    const oldMember = getFormDataMember(formData.members, member.id);
+    const oldMember = getFormDataMember(formData.members, member.userId);
 
     if (isNullOrUndefined(oldMember) || oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.REMOVE) {
         return state;
     }
     
     let changeMembers = state.changeMembers;
-    const originMember = getOriginMember(member.id, state.oldFormData);
+    const originMember = getOriginMember(member.userId, state.oldFormData);
 
     if (oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.NEW) {
         // 신규 추가 멤버는 MODIFY로 변경하지 않음.
         changeMembers = {
             ...changeMembers,
-            [member.id]: {
+            [member.userId]: {
                 type: GROUP_MEMBER_MANIPULATION_TYPES.NEW,
                 data: member
             }
@@ -227,13 +227,13 @@ const modifyMember = (state: GroupMembersFormState, member: GroupMemberType) => 
 
         if (equalsMember(originMember, member)) {
             // 기존 데이터와 변경하려는 데이터가 같은 경우엔 서버 데이터에선 삭제함.
-            changeMembers = removeChangeMembers(changeMembers, member.id);
+            changeMembers = removeChangeMembers(changeMembers, member.userId);
             manipulationType = GROUP_MEMBER_MANIPULATION_TYPES.NONE;
         } else {
             // 기존 데이터와 변경하려는 데이터가 다른 경우 서버 데이터의 상태를 수정함.
             changeMembers = {
                 ...changeMembers,
-                [member.id]: {
+                [member.userId]: {
                     type: GROUP_MEMBER_MANIPULATION_TYPES.MODIFY,
                     oldData: originMember,
                     data: member,

@@ -139,7 +139,7 @@ const setEmblemBodyData = (body: FormData, formData: GroupCreateEmblemFormData) 
 const setMembersBodyData = (body: FormData, formData: GroupCreateMembersFormData) => {
     body.append(
         "members",
-        getBlobBodyData(formData.map((member) => ({ userId: member.id, type: member.type }))),
+        getBlobBodyData(formData.map((member) => ({ userId: member.userId, type: member.type }))),
     );
 };
 
