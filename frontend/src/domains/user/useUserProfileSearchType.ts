@@ -28,6 +28,7 @@ export type UserProfileSearchData = {
 };
 
 export type UserProfileSearchAPIData = {
+    hasExecutedSearch: boolean;
     // [TODO] errorCode, errorMessage 정의.
     searchApiErrorCode?: string;
     searchExecutionMode: SearchExecutionMode;
@@ -57,7 +58,7 @@ export type UserProfileSearchInfo = {
 
 export type UserProfileSearchApiInfo = {
     list: UserProfileType[];
-    isFetch: boolean;
+    isFetching: boolean;
     isEmpty: boolean;
     isSearchScheduled: boolean;
 } & UserProfileSearchAPIData;

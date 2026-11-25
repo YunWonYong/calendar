@@ -62,6 +62,8 @@ const validateNickname = (searchValue: string): UserProfileSearchData => {
         errorCode = INVALID_ERROR_MESSAGE_TYPES.EMOJI;
     } else if (hasInvalidSpecialCharacterStrict(searchValue)) {
         errorCode = INVALID_ERROR_MESSAGE_TYPES.INVALID_SPECIAL_CHARACTER_STRICT;
+    } else if (hasWhitespace(searchValue)) {
+        errorCode = INVALID_ERROR_MESSAGE_TYPES.WHITESPACE;
     } else if (isShorterThan(searchValue, NICKNAME_MIN_LEN)) {
         errorCode = INVALID_ERROR_MESSAGE_TYPES.SHORTER_THAN;
     } else if (isLongerThan(searchValue, NICKNAME_MAX_LEN)) {
@@ -90,6 +92,7 @@ const useUserProfileList = () => {
         searchExecutionMode: SEARCH_EXECUTION_MODE.NONE,
         searchValueMinLen: NICKNAME_MIN_LEN,
         searchValueMaxLen: NICKNAME_MAX_LEN,
+        hasExecutedSearch: false,
     });
 
     const isFetchingRef = useRef(false);
@@ -122,6 +125,7 @@ const useUserProfileList = () => {
                 ? SEARCH_EXECUTION_MODE.NONE
                 : SEARCH_EXECUTION_MODE.DEBOUNCE,
             ...validationResult,
+            hasExecutedSearch: false,
         }));
     }, [handlers.resetPage]);
 
@@ -172,7 +176,7 @@ const useUserProfileList = () => {
                 ...old,
                 list: [],
                 searchApiErrorCode: undefined, 
-                searchExecutionMode: SEARCH_EXECUTION_MODE.IMMEDIATE
+                searchExecutionMode: SEARCH_EXECUTION_MODE.IMMEDIATE,
             };
         });
     }, [handlers.resetPage]);
@@ -217,14 +221,20 @@ const useUserProfileList = () => {
                 return {
                     ...old,
                     ...validationResult,
-                    searchExecutionMode: SEARCH_EXECUTION_MODE.NONE
+                    searchExecutionMode: SEARCH_EXECUTION_MODE.NONE,
+                    hasExecutedSearch: false,
                 };
             });
             return;
         }
 
         isFetchingRef.current = true;
-        
+        setState((old) => {
+            return {
+                ...old,
+                hasExecutedSearch: true,
+            };
+        });
         try {
             const response = await call();
             
@@ -331,12 +341,13 @@ const useUserProfileList = () => {
     const searchApiInfo = useMemo<UserProfileSearchApiInfo>(
         () => {
             return {
-                isFetch,
+                isFetching: isFetch,
                 list: state.list,
                 isEmpty: state.list.length === 0,
                 searchApiErrorCode: state.searchApiErrorCode,
                 searchExecutionMode: state.searchExecutionMode,
                 isSearchScheduled: state.searchExecutionMode !== SEARCH_EXECUTION_MODE.NONE,
+                hasExecutedSearch: state.hasExecutedSearch,
             };
         }, 
         [
@@ -344,6 +355,7 @@ const useUserProfileList = () => {
             state.list,
             state.searchApiErrorCode,
             state.searchExecutionMode,
+            state.hasExecutedSearch,
         ]
     );
 
