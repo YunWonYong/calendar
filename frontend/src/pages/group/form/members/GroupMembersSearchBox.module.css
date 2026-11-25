@@ -45,7 +45,7 @@
     width: 75%;
     height: 220px;
     position: absolute;
-    top: 2.5rem;
+    top: 3rem;
     background-color: var(--bg-color);
     color: var(--text-color);
     border: 1px solid var(--border-color);
@@ -70,6 +70,52 @@
 
 .search_failed_box_wrap span[data-is-error=true] {
     color: var(--error-text-color);
+}
+
+.profile_list {
+    box-sizing: border-box;
+    padding: 0.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.profile_wrap {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 0.3rem;
+}
+
+.profile {
+    display: flex;
+    gap: 5px;
+}
+
+.profile_info_box {
+    flex: 1;
+    display: flex;
+}
+
+.nickname_box {
+    display: flex;
+}
+
+.nickname {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.tag {
+    box-sizing: border-box;
+    padding-left: 3px;
+    font-size: 0.6rem;
+    font-weight: 400;
 }
 
 @media (max-width: 640px) {
