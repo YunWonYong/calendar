@@ -191,14 +191,19 @@ const useUserProfileList = () => {
                             : "INVALID_SEARCH_VALUE",
                     };
                 }
+                const params = {
+                    searchValue: state.searchValue, 
+                    searchType: state.searchType,
+                    page: page,
+                    limit: limit,
+                };
 
+                if (state.searchType === USER_PROFILE_SEARCH_TYPE.TAG) {
+                    params.searchValue = params.searchValue.substring(1);
+                }
+                consoleLogger.debug("searchUsers params: ", params);
                 return await searchUsers(
-                    {
-                        searchValue: state.searchValue, 
-                        searchType: state.searchType,
-                        page: page,
-                        limit: limit,
-                    },
+                    params,
                     otps,
                 );
             },
