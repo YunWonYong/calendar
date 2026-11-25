@@ -1,6 +1,7 @@
 import type { InvalidErrorMessageType } from "@/lib/validation/errorMessage";
 
 import type { UserProfileType } from "./userType";
+import type { UserProfileSearchErrorCode } from "./useUserProfileSearchError";
 
 export const SEARCH_EXECUTION_MODE = {
     NONE: "none",
@@ -29,8 +30,7 @@ export type UserProfileSearchData = {
 
 export type UserProfileSearchAPIData = {
     hasExecutedSearch: boolean;
-    // [TODO] errorCode, errorMessage 정의.
-    searchApiErrorCode?: string;
+    searchApiErrorCode?: UserProfileSearchErrorCode;
     searchExecutionMode: SearchExecutionMode;
 };
 

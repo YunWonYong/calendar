@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { consoleLogger } from "@/analytics/logger/console";
 import { ERROR_MOTION_TYPE } from "@/domains/server/useServerAPIType";
 import { NICKNAME_MAX_LEN, NICKNAME_MIN_LEN, TAG_MAX_LEN, TAG_MIN_LEN } from "@/domains/user/userType";
+import { getUserProfileSearchErrorCode } from "@/domains/user/useUserProfileSearchError";
 import { SEARCH_DEBOUNCE_MS, SEARCH_EXECUTION_MODE, USER_PROFILE_SEARCH_TYPE } from "@/domains/user/useUserProfileSearchType";
 import { INVALID_ERROR_MESSAGE_TYPES } from "@/lib/validation/errorMessage";
 import { hasEmoji, hasInvalidAlphaNumericText, hasInvalidSpecialCharacterStrict, hasWhitespace, isBlank, isEmpty, isLongerThan, isNullOrUndefined, isShorterThan, startsWithNumberText } from "@/lib/validation/validation";
@@ -191,6 +192,7 @@ const useUserProfileList = () => {
                             : "INVALID_SEARCH_VALUE",
                     };
                 }
+
                 const params = {
                     searchValue: state.searchValue, 
                     searchType: state.searchType,
@@ -201,6 +203,7 @@ const useUserProfileList = () => {
                 if (state.searchType === USER_PROFILE_SEARCH_TYPE.TAG) {
                     params.searchValue = params.searchValue.substring(1);
                 }
+
                 consoleLogger.debug("searchUsers params: ", params);
                 return await searchUsers(
                     params,
@@ -240,6 +243,7 @@ const useUserProfileList = () => {
                 hasExecutedSearch: true,
             };
         });
+
         try {
             const response = await call();
             
@@ -248,7 +252,7 @@ const useUserProfileList = () => {
                     return {
                         ...old,
                         list: page === 0? []: old.list,
-                        searchApiErrorCode : response.data.errorCode,
+                        searchApiErrorCode: getUserProfileSearchErrorCode(response.data.errorCode),
                         searchExecutionMode: SEARCH_EXECUTION_MODE.NONE
                     };
                 });
