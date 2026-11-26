@@ -32,6 +32,7 @@ export type UserProfileType = {
     nickname: string;
     profileImage: string;
     profileImageType: UserProfileImageType;
+    isFriend?: boolean;
 };
 
 export type UsersResponseBody = {

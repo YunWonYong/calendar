@@ -1,13 +1,13 @@
 import type { FC } from "react";
 import { memo, useCallback, useMemo } from "react";
 
+import { consoleLogger } from "@/analytics/logger/console";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import { TextInput } from "@/components/form/TextInput";
 import Overlay from "@/components/overlay/Overlay";
-import UserProfileImage from "@/components/user/profile/UserProfileImage";
 import { BUTTON_COLOR, BUTTON_SIZE } from "@/domains/button/buttonType";
-import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_STATUS, GROUP_MEMBER_TYPE } from "@/domains/group/member";
+import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_STATUS, GROUP_MEMBER_TYPE } from "@/domains/group/member";
 import { USER_PROFILE_SEARCH_ERROR_CODE, USER_PROFILE_SEARCH_ERROR_MESSAGE } from "@/domains/user/useUserProfileSearchError";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
 import useLocale from "@/hooks/locale/useLocale";
@@ -15,8 +15,11 @@ import useUserProfileList from "@/hooks/user/UseUserProfileList";
 import { getInvalidErrorMessageByLocale } from "@/lib/validation/errorMessage";
 import { isNullOrUndefined } from "@/lib/validation/validation";
 
+import GroupMemberProfile from "./GroupMemberProfile";
+
 import styles from "./GroupMembersSearchBox.module.css";
 
+import type { GroupMemberMetadataProps } from "@/domains/group/member";
 import type { LocaleType } from "@/domains/locale/locale";
 import type { UserProfileType } from "@/domains/user/userType";
 import type { UserProfilePagingInfo, UserProfileSearchApiInfo, UserProfileSearchInfo } from "@/domains/user/useUserProfileSearchType";
@@ -300,43 +303,22 @@ type UserProfileProps = {
 };
 
 const UserProfile: FC<UserProfileProps> = memo(({ profile, addMember }) => {
-    const { profileImage, profileImageType } = profile;
+    const metadata = useMemo<GroupMemberMetadataProps>(()=> {
+        const isFriend = Math.floor(Math.random() * 2) % 2 === 0;
+        return {
+            // [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: profile.isFriend === true,
+            [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: isFriend,
+        };
+    }, [profile.isFriend]);
+    consoleLogger.debug(`${profile.nickname + "#" + profile.tag} = ${JSON.stringify(metadata)}`);
     return (
         <li
             className={ styles.profileWrap }
         >
-            <div
-                className={ styles.profile }
-            >
-                <UserProfileImage 
-                    alt={ `${profile.userId}_${profile.nickname} profile image` }
-                    profileImage={ profileImage }
-                    profileImageType={ profileImageType }
-                />
-                <div
-                    className={ styles.profileInfoBox }
-                >
-                    <div
-                        className={ styles.nicknameBox }
-                    >
-                        <span
-                            className={ styles.nickname }
-                        >
-                            {
-                                profile.nickname
-                            }
-                            <span
-                                className={ styles.tag }
-                            >
-                                #
-                                { 
-                                    profile.tag 
-                                }
-                            </span>
-                        </span>
-                    </div>
-                </div>
-            </div>
+            <GroupMemberProfile 
+                profile={ profile }
+                metadata={ metadata }
+            />
             <div>
                 <Button
                     eventName="GROUP_CREATE_MEMBER_ADD"

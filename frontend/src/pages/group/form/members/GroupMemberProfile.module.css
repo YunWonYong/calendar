@@ -1,0 +1,30 @@
+.wrap {
+    display: flex;
+    flex-direction: row;
+    justify-content: left;
+}
+
+.info_wrap {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding-left: 2px;
+}
+
+.nickname_wrap {
+    display: flex;
+    align-items: center;
+}
+
+.nickname {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.tag {
+    padding-left: 2px;
+    font-size: 0.6rem;
+    font-weight: 400;
+}

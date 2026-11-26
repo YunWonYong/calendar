@@ -1,4 +1,4 @@
-import type { FC} from "react";
+import type { FC } from "react";
 import { useEffect, useState } from "react";
 
 import type { DefaultImageProps, ImageProps } from "@/domains/component/Image";
@@ -20,6 +20,8 @@ const Image: FC<ImageProps> = (props) => {
         <div
             style={{
                 position: "relative",
+                width: "100%",
+                height: "100%",
                 userSelect: "none",
                 msUserSelect: "none",
                 MozUserSelect: "none",

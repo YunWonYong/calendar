@@ -34,3 +34,39 @@ export type GroupMemberType = {
     profileImageType: "URL" | "ID";
     status: GroupMemberStatusTypes;
 };
+
+export const GROUP_MEMBER_PROFILE_META_TYPE = {
+    STATUS: "status",
+    TYPE: "type",
+    FRIENDS: "friends",
+} as const;
+
+export type GroupMemberMetaTypes = typeof GROUP_MEMBER_PROFILE_META_TYPE[keyof typeof GROUP_MEMBER_PROFILE_META_TYPE];
+
+export const ORDERED_GROUP_MEMBER_METADATA_TYPES: GroupMemberMetaTypes[] = [
+    GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+    GROUP_MEMBER_PROFILE_META_TYPE.STATUS,
+    GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS,
+];
+
+export type GroupMemberMetadataType = 
+    {
+        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.STATUS,
+        data: GroupMemberStatusTypes;
+    } |
+    {
+        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+        data: GroupMemberTypes;
+    } |
+    {
+        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS,
+        data: boolean;
+    };
+
+export type GroupMemberMetadataProps = Partial<
+    {
+        [GROUP_MEMBER_PROFILE_META_TYPE.TYPE]: GroupMemberTypes;
+        [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: GroupMemberStatusTypes;
+        [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: boolean;
+    }
+>;

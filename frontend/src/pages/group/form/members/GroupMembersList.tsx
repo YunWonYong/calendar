@@ -3,14 +3,12 @@ import { memo } from "react";
 
 import Button from "@/components/Button";
 import Container from "@/components/Container";
-import Image from "@/components/Image";
+import UserProfileImage from "@/components/user/profile/UserProfileImage";
 import { BUTTON_COLOR } from "@/domains/button/buttonType";
 import { GROUP_MEMBER_MANIPULATION_TYPES } from "@/domains/group/member";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
 
 import styles from "./GroupMembersList.module.css";
-
-import defaultUserProfile from "@/assets/user/default_profile.png";
 
 import type { GroupMemberFormDataType } from "@/domains/group/form";
 import type { GroupMemberType } from "@/domains/group/member";
@@ -85,19 +83,33 @@ const UserCard: FC<MemberCardProps> = memo(({ member, removeMember }) => {
             <div
                 className={ styles.userInfoWrap }
             >
-                <Image 
-                    src={ defaultUserProfile }
-                    alt={ `${2}` }
-                    className={ styles.userProfileImage }
+                <UserProfileImage 
+                    alt={ `${member.userId} profile image` }
+                    profileImage={ member.profileImage }
+                    profileImageType={ member.profileImageType }
                 />
                 <div
                     className={ styles.userInfo }
                 >
-                    <span
-                        className={ styles.user_nickname  }
+                    <div
+                        className={ styles.nicknameBox }
                     >
-                        tester
-                    </span>
+                        <span
+                            className={ styles.nickname }
+                        >
+                            {
+                                member.nickname
+                            }
+                            <span
+                                className={ styles.tag }
+                            >
+                                #
+                                { 
+                                    member.tag 
+                                }
+                            </span>
+                        </span>
+                    </div>
                     <div
                         className={ styles.userBadges }
                     >
