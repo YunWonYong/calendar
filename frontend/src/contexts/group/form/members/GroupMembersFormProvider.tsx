@@ -16,7 +16,7 @@ const GroupMembersFormProvider = ({ children, formData }: { children: ReactNode;
         reducer
     );
 
-    const { formData: stateFormData, searchOptions } = state;
+    const { formData: stateFormData } = state;
 
     const addMember = useCallback((member: GroupMemberType) => {
         dispatch({ 
@@ -46,14 +46,12 @@ const GroupMembersFormProvider = ({ children, formData }: { children: ReactNode;
     const value = useMemo<GroupMembersContextType>(() => {
         return {
             formData: stateFormData,
-            searchValue: searchOptions.input,
-            searchErrorCode: searchOptions.errorCode,
             isValidFormData,
             addMember,
             removeMember,
             modifyMember,
         };
-    }, [stateFormData, searchOptions.input, searchOptions.errorCode, addMember, removeMember, modifyMember, isValidFormData]);
+    }, [stateFormData, addMember, removeMember, modifyMember, isValidFormData]);
     return (
         <GroupMembersFormContext.Provider
             value={ value }

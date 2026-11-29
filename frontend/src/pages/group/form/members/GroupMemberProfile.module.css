@@ -1,30 +1,37 @@
 .wrap {
+    height: 48px;
     display: flex;
     flex-direction: row;
     justify-content: left;
+    align-items: center;
+    overflow: hidden;
 }
 
 .info_wrap {
+    height: 100%;
     display: flex;
     justify-content: space-around;
     align-items: flex-start;
     flex-direction: column;
     box-sizing: border-box;
-    padding-left: 2px;
+    padding-left: 4px;
 }
 
 .nickname_wrap {
     display: flex;
     align-items: center;
+    color: var(--inverse-text-color);
 }
 
 .nickname {
     font-size: 0.8rem;
     font-weight: 600;
+    color: var(--inverse-text-color);
 }
 
 .tag {
     padding-left: 2px;
     font-size: 0.6rem;
     font-weight: 400;
+    color: var(--inverse-text-color);
 }

@@ -58,6 +58,7 @@ const GroupMemberProfile: FC<{ profile: UserProfileType; metadata?: GroupMemberM
                 alt={ `${profile.userId} profile image` }
                 profileImage={ profile.profileImage }
                 profileImageType={ profile.profileImageType }
+                size="middle"
             />
             <div
                 className={ styles.infoWrap }

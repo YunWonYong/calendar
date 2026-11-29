@@ -20,7 +20,7 @@ import type { PlanTypeIds } from "../plan/planType";
 import type { BGId } from "./emblemBg";
 import type { IconId } from "./emblemIcon";
 import type { GroupVisibilityTypes } from "./group";
-import type { GROUP_MEMBER_MANIPULATION_TYPES, GroupMemberManipulationType, GroupMemberType } from "./member";
+import type { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE, GroupMemberManipulationType, GroupMemberType } from "./member";
 
 export const GROUP_FORM_TYPE = {
     BASIC: "BASIC",
@@ -191,6 +191,12 @@ export type GroupMembersContextType = {
     removeMember: (userId: number) => void;
     modifyMember: (member: GroupMemberType) => void;
 } & GroupFormContextType<GroupMembersFormData>;
+
+export type GroupMembersUIData = {
+    [GROUP_MEMBER_TYPE.LEADER]: GroupMemberFormDataType | null;
+    [GROUP_MEMBER_TYPE.SUB_LEADER]: GroupMemberFormDataType[];
+    [GROUP_MEMBER_TYPE.NORMAL]: GroupMemberFormDataType[];
+};
 
 export type GroupFormDataTypes = GroupBasicFormData | GroupEmblemFormData | GroupMembersFormData;
 export type GroupReducerState = GroupBasicFormState | GroupEmblemFormState | GroupMembersFormState;
