@@ -211,6 +211,7 @@ const Section: FC<SectionProps> = memo(({ memberType, children }) => {
     return (
         <section
             className={ styles.section }
+            data-member-type={ memberType }
         >
             <header>
                 <h2
