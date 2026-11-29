@@ -14,7 +14,7 @@ type UserProfileImageProps = {
     alt: string; 
     profileImage: string; 
     profileImageType: UserProfileImageType;
-    size?: "small" | "large";
+    size?: "small" | "middle" | "large";
     type?: "cycle" | "normal";
 };
 

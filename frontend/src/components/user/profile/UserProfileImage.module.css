@@ -4,6 +4,11 @@
     height: 64px;
 }
 
+.wrap[data-size="middle"] {
+    width: 48px;
+    height: 48px;
+}
+
 .wrap[data-size="small"] {
     width: 32px;
     height: 32px;
@@ -11,4 +16,19 @@
 
 .wrap[data-type="cycle"] {
     border-radius: 50%;
+}
+
+.wrap[data-size="large"] img {
+    width: 64px;
+    height: 64px;
+}
+
+.wrap[data-size="middle"] img {
+    width: 48px;
+    height: 48px;
+}
+
+.wrap[data-size="small"] img {
+    width: 32px;
+    height: 32px;
 }
