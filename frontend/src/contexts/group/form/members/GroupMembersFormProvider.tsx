@@ -8,9 +8,9 @@ import { getDefaultState, reducer } from "./GroupMembersForm";
 import GroupMembersFormContext from "./GroupMembersFormContext";
 
 import type { GroupMembersContextType, GroupMembersFormState } from "@/domains/group/form";
-import type { GroupMemberType } from "@/domains/group/member";
+import type { GroupMemberServerData, GroupMemberType } from "@/domains/group/member";
 
-const GroupMembersFormProvider = ({ children, formData }: { children: ReactNode; formData?: GroupMemberType[]; }) => {
+const GroupMembersFormProvider = ({ children, formData }: { children: ReactNode; formData?: GroupMemberServerData; }) => {
     const [state, dispatch] = useGroupFormReducer<GroupMembersFormState>(
         getDefaultState(formData),
         reducer

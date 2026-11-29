@@ -184,7 +184,7 @@ export type GroupChangeMembersType = Record<number, GroupChangeMemberType>;
 export type GroupMembersFormState = {
     changeMembers: GroupChangeMembersType;
     searchOptions: GroupMemberSearchOptions;
-} & GroupFormState<GroupMembersFormData, GroupMemberType[]>;
+} & GroupFormState<GroupMembersFormData, Record<number, GroupMemberType>>;
 
 export type GroupMembersContextType = {
     addMember: (member: GroupMemberType) => void;

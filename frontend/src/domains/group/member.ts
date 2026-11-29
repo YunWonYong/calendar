@@ -1,3 +1,5 @@
+import type { UserProfileImageType } from "../user/userType";
+
 export const GROUP_MEMBER_STATUS = {
     PENDING: "PENDING",
     INVITED: "INVITED",
@@ -10,9 +12,9 @@ export const GROUP_MEMBER_STATUS = {
 export type GroupMemberStatusTypes = typeof GROUP_MEMBER_STATUS[keyof typeof GROUP_MEMBER_STATUS];
 
 export const GROUP_MEMBER_TYPE = {
-    LEADER: "LEADER",
-    SUB_LEADER: "SUB_LEADER",
-    NORMAL: "NORMAL",
+    LEADER: "leader",
+    SUB_LEADER: "subLeader",
+    NORMAL: "normal",
 } as const;
 export type GroupMemberTypes = typeof GROUP_MEMBER_TYPE[keyof typeof GROUP_MEMBER_TYPE];
 
@@ -31,7 +33,7 @@ export type GroupMemberType = {
     tag: string;
     nickname: string;
     profileImage: string;
-    profileImageType: "URL" | "ID";
+    profileImageType: UserProfileImageType;
     status: GroupMemberStatusTypes;
 };
 
@@ -70,3 +72,9 @@ export type GroupMemberMetadataProps = Partial<
         [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: boolean;
     }
 >;
+
+export type GroupMemberServerData = {
+    [GROUP_MEMBER_TYPE.LEADER]: GroupMemberType;
+    [GROUP_MEMBER_TYPE.SUB_LEADER]: GroupMemberType[];
+    [GROUP_MEMBER_TYPE.NORMAL]: GroupMemberType[];
+};

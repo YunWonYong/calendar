@@ -1,26 +1,34 @@
 import { GROUP_MEMBERS_FORM_ACTIONS } from "@/domains/group/form";
-import { GROUP_MEMBER_MANIPULATION_TYPES } from "@/domains/group/member";
+import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE } from "@/domains/group/member";
 import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import type { GroupChangeMembersType, GroupFormReducerType, GroupMemberFormDataType, GroupMembersFormData, GroupMembersFormState } from "@/domains/group/form";
-import type { GroupMemberManipulationType, GroupMemberType } from "@/domains/group/member";
+import type { GroupMemberManipulationType, GroupMemberServerData, GroupMemberType } from "@/domains/group/member";
 
-export const getDefaultState = (members?: GroupMemberType[]) => {
-    const oldFormData: GroupMemberType[] = isNullOrUndefined(members)
-        ? []
-        : members.map((member) => ({ ...member }));
+export const getDefaultState = (formData?: GroupMemberServerData) => {
+    const oldFormData: Record<number, GroupMemberType> = {};
+    const members: GroupMemberFormDataType[] = [];
+
+    if (formData) {
+        const leader = formData[GROUP_MEMBER_TYPE.LEADER];
+        oldFormData[leader.userId] = leader;
+        members.push({ ...leader, manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.NONE, });
+        const subLeaders = formData[GROUP_MEMBER_TYPE.SUB_LEADER];
+        subLeaders.forEach(subLeader => {
+            oldFormData[subLeader.userId] = subLeader;
+            members.push({ ...subLeader, manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.NONE, });
+        });
+        const normals = formData[GROUP_MEMBER_TYPE.NORMAL];
+        normals.forEach(normal => {
+            oldFormData[normal.userId] = normal;
+            members.push({ ...normal, manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.NONE, });
+        });
+    }
 
     const state: GroupMembersFormState = {
         oldFormData,
         formData: {
-            members: oldFormData.map(
-                (member) => { 
-                    return {
-                        ...member,
-                        manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.NONE
-                    }; 
-                }
-            )
+            members
         },
         changeMembers: {},
         isDirty: false,
@@ -33,8 +41,10 @@ export const getDefaultState = (members?: GroupMemberType[]) => {
     return state;
 };
 
-const getOriginMember = (memberUserId: number, members?: GroupMemberType[]) => {
-    return getMember(memberUserId, members);
+const getOriginMember = (memberUserId: number, oldFormData?: Record<number, GroupMemberType>) => {
+    if (oldFormData) {
+        return oldFormData[memberUserId];
+    }
 };
 
 const getFormDataMember = (members: GroupMemberFormDataType[], memberUserId: number) => {
