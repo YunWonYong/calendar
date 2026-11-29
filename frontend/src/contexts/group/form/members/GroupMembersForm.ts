@@ -95,6 +95,12 @@ const removeChangeMembers = (changeMembers: GroupChangeMembersType, memberUserId
     return newChangeMembers;
 };
 
+const removeFormDataMember = (formData: GroupMembersFormData, memberUserId: number) => {
+    return {
+        members: formData.members.filter(member => member.userId !== memberUserId),
+    };
+};
+
 const checkDirty = (changeMembers: GroupChangeMembersType) => {
     return Object.keys(changeMembers).length > 0;
 };
@@ -176,6 +182,8 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
     if (oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.NEW) {
         // 신규로 추가한 멤버인 경우엔 서버로 보낼 데이터에선 삭제.
         changeMembers = removeChangeMembers(changeMembers, oldMember.userId);
+        // 신규 사용자인 경우엔 formData에서 제거.
+        formData = removeFormDataMember(formData, oldMember.userId);
     } else if (!isNullOrUndefined(originMember)) {
         // NEW가 아닌 경우엔 무조건 originMember가 있어서 REMOVE 처리하면 됨.
         changeMembers = {
@@ -185,16 +193,16 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
                 oldData: originMember
             }
         };
+        // UI에 보여질 데이터는 상태만 삭제로 변경함.
+        formData = updateFormDataMember(
+            formData, 
+            {
+                ...oldMember,
+                manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.REMOVE
+            }
+        );
     }
 
-    // UI에 보여질 데이터는 상태만 삭제로 변경함.
-    formData = updateFormDataMember(
-        formData, 
-        {
-            ...oldMember,
-            manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.REMOVE
-        }
-    );
     return {
         ...state,
         formData,
