@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { consoleLogger } from "@/analytics/logger/console";
 import Button from "@/components/Button";
@@ -28,6 +28,8 @@ const GroupMembersSearchBox = () => {
     const { locale } = useLocale();
     const { searchInfo, searchApiInfo, pagingInfo } = useUserProfileList();
     const form = useGroupMembersForm();
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const [ isResultDismissed, setIsResultDismissed ] = useState<boolean>(false);
     const addMember = useCallback((user: UserProfileType) => {
         form.addMember({
             ...user,
@@ -36,13 +38,35 @@ const GroupMembersSearchBox = () => {
         });
     }, [form.addMember]);
 
+    useEffect(() => {
+        if (isNullOrUndefined(wrapperRef.current)) {
+            return;
+        }
+
+        const hanldePointerDown = (event: PointerEvent) => {
+            if (isNullOrUndefined(wrapperRef.current)) {
+                return;
+            }
+
+            if (!wrapperRef.current.contains(event.target as Node)) {
+                setIsResultDismissed (true);
+            }
+        };
+
+        window.addEventListener("pointerdown", hanldePointerDown);
+
+        return () => {
+            window.removeEventListener("pointerdown", hanldePointerDown);
+        };
+    }, []);
+
     const isSearchResultBoxShowFlag = useMemo(() => {
-        if (searchInfo.searchValueErrorCode) {
+        if (isResultDismissed || searchInfo.searchValueErrorCode) {
             return false;
         }
 
         return searchApiInfo.hasExecutedSearch || searchApiInfo.isSearchScheduled;
-    }, [searchInfo.searchValueErrorCode, searchApiInfo.hasExecutedSearch, searchApiInfo.isSearchScheduled]);
+    }, [isResultDismissed, searchInfo.searchValueErrorCode, searchApiInfo.hasExecutedSearch, searchApiInfo.isSearchScheduled]);
 
     const filteredList = useMemo<UserProfileType[]>(() => {
         if (searchApiInfo.list.length > 0) {
@@ -58,13 +82,30 @@ const GroupMembersSearchBox = () => {
 
         return [];
     }, [form.formData, searchApiInfo.list]);
+
+    const searchInputBoxHandlers = useMemo(() => {
+        const set = () => setIsResultDismissed(false);
+        return {
+            changeSearchValue: (value: string) => {
+                set();
+                searchInfo.handlers.changeSearchValue(value);
+            },
+            executeSearch: () => {
+                set();
+                searchInfo.handlers.executeSearch();
+            },
+            onFocus: () => set(),
+        };
+    }, [searchInfo.handlers.changeSearchValue, searchInfo.handlers.executeSearch]);
     return (
         <div
             className={ styles.searchBoxWrap }
+            ref={ wrapperRef }
         >
             <SearchInputBox
                 locale={ locale }
                 info={ searchInfo }
+                handlers={ searchInputBoxHandlers }
             />
             {
                 isSearchResultBoxShowFlag &&
@@ -80,9 +121,18 @@ const GroupMembersSearchBox = () => {
     );
 };
 
-const SearchInputBox: FC<{ info: UserProfileSearchInfo; locale: LocaleType;}> = memo(({ locale, info }) => {
+type SearchInputBoxProps = { 
+    info: UserProfileSearchInfo; 
+    locale: LocaleType; 
+    handlers: {
+        changeSearchValue: (value: string) => void; 
+        executeSearch: () => void; 
+        onFocus: () => void;
+    };
+};
+
+const SearchInputBox: FC<SearchInputBoxProps> = memo(({ locale, info, handlers }) => {
     const { searchValue, searchValueMaxLen, searchValueMinLen, searchValueErrorCode } = info;
-    const { handlers } = info;
     const errorMessage = useMemo(() => {
         if (searchValueErrorCode) {
             return getInvalidErrorMessageByLocale(
@@ -109,6 +159,7 @@ const SearchInputBox: FC<{ info: UserProfileSearchInfo; locale: LocaleType;}> = 
                     onChange={(event) => {
                         handlers.changeSearchValue(event.target.value);
                     }}
+                    onFocus={ handlers.onFocus }
                     containerClassName={ styles.searchContainer }
                     className={ styles.searchInput }
                     value={ searchValue }
