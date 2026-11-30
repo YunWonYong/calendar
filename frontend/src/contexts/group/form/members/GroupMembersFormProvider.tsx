@@ -1,29 +1,119 @@
-import type { ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 import { useCallback, useMemo } from "react";
 
 import { GROUP_MEMBERS_FORM_ACTIONS } from "@/domains/group/form";
+import { GROUP_MEMBER_ERROR_CODE, GROUP_MEMBER_TYPE, } from "@/domains/group/member";
 import useGroupFormReducer from "@/hooks/group/form/UseGroupFormReducer";
+import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import { getDefaultState, reducer } from "./GroupMembersForm";
 import GroupMembersFormContext from "./GroupMembersFormContext";
 
-import type { GroupMembersContextType, GroupMembersFormState } from "@/domains/group/form";
+import type { GroupMemberFormDataType, GroupMembersContextType, GroupMembersFormState } from "@/domains/group/form";
 import type { GroupMemberServerData, GroupMemberType } from "@/domains/group/member";
+import type { GroupMemberErrorCode, GroupMemberTypes } from "@/domains/group/member";
+import type { PlanBenefitType } from "@/domains/plan/planContextType";
 
-const GroupMembersFormProvider = ({ children, formData }: { children: ReactNode; formData?: GroupMemberServerData; }) => {
+const checkAddedMaxMemberCount = (members: GroupMemberFormDataType[], targetMemberType: GroupMemberTypes, maxCount: number): GroupMemberErrorCode | null => {
+    if (targetMemberType === GROUP_MEMBER_TYPE.SUB_LEADER) {
+        const subLeaders = members.filter(member => member.type === targetMemberType);
+
+        if (subLeaders.length + 1 === maxCount) {
+            return GROUP_MEMBER_ERROR_CODE.EXCEED_SUB_LEADER_MEMBERS;
+        }
+    } else if (targetMemberType === GROUP_MEMBER_TYPE.NORMAL) {
+        if (members.length + 1 === maxCount) {
+            return GROUP_MEMBER_ERROR_CODE.EXCEED_NORMAL_MEMBERS;
+        }
+    }
+
+    return null;
+};
+
+type GroupMembersFormProviderProps = { 
+    children: ReactNode; 
+    userPlanBenefit: PlanBenefitType;
+    formData?: GroupMemberServerData; 
+};
+
+const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children, formData, userPlanBenefit }) => {
     const [state, dispatch] = useGroupFormReducer<GroupMembersFormState>(
         getDefaultState(formData),
         reducer
     );
 
-    const { formData: stateFormData } = state;
+    const isValidFormData = useCallback(() => {
+        const { errorCode, formData: { members } } = state;
+
+        if (errorCode) {
+            return false;
+        }
+
+        const leaderMembers: GroupMemberFormDataType[] = [];
+        const subLeaderMembers: GroupMemberFormDataType[] = [];
+        members.forEach(member => {
+            switch (member.type) {
+                case GROUP_MEMBER_TYPE.LEADER:
+                    leaderMembers.push(member);
+                    return;
+                case GROUP_MEMBER_TYPE.SUB_LEADER:
+                    subLeaderMembers.push(member);
+                    return;
+            }
+        });
+
+        let memberErrorCode: GroupMemberErrorCode | null = null;
+
+        if (leaderMembers.length !== 1) {
+            memberErrorCode = leaderMembers.length === 0
+            ?   GROUP_MEMBER_ERROR_CODE.REQUIRED_LEADER_MEMBER
+            :   GROUP_MEMBER_ERROR_CODE.EXCEED_LEADER_MEMBER;
+        } else if (subLeaderMembers.length > userPlanBenefit.maxSubLeaders.value) {
+            memberErrorCode = GROUP_MEMBER_ERROR_CODE.EXCEED_SUB_LEADER_MEMBERS;
+        } else if (members.length > userPlanBenefit.maxOwnedGroupMembers.value) {
+            memberErrorCode = GROUP_MEMBER_ERROR_CODE.EXCEED_NORMAL_MEMBERS;
+        }
+        
+        if (isNullOrUndefined(memberErrorCode)) {
+            return true;
+        }
+        
+        dispatch({
+            type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
+            errorCode: memberErrorCode,
+        });
+        
+        return false;
+    }, [state.formData.members, userPlanBenefit.maxOwnedGroupMembers, userPlanBenefit.maxSubLeaders]);
 
     const addMember = useCallback((member: GroupMemberType) => {
+        const { errorCode, formData: { members } } = state;
+
+        if (errorCode) {
+            return;
+        }
+        
+        const checkErrorCode = checkAddedMaxMemberCount(
+            members, 
+            member.type, 
+            member.type === GROUP_MEMBER_TYPE.SUB_LEADER
+                ?   userPlanBenefit.maxSubLeaders.value
+                :   userPlanBenefit.maxOwnedGroupMembers.value
+        );
+
+        if (!isNullOrUndefined(checkErrorCode)) {
+            dispatch({
+                type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
+                errorCode: checkErrorCode,
+            });
+            return;
+        }
+
         dispatch({ 
             type: GROUP_MEMBERS_FORM_ACTIONS.ADD_MEMBER, 
             data: member,
         });
-    }, []);
+    }, [state.errorCode, state.formData.members, userPlanBenefit.maxOwnedGroupMembers, userPlanBenefit.maxSubLeaders]);
 
     const removeMember = useCallback((userId: number) => {
         dispatch({ 
@@ -39,19 +129,15 @@ const GroupMembersFormProvider = ({ children, formData }: { children: ReactNode;
         });
     }, []);
 
-    const isValidFormData = useCallback(() => {
-        return true;
-    }, []);
-
     const value = useMemo<GroupMembersContextType>(() => {
         return {
-            formData: stateFormData,
+            formData: state.formData,
             isValidFormData,
             addMember,
             removeMember,
             modifyMember,
         };
-    }, [stateFormData, addMember, removeMember, modifyMember, isValidFormData]);
+    }, [state.formData, addMember, removeMember, modifyMember, isValidFormData]);
     return (
         <GroupMembersFormContext.Provider
             value={ value }

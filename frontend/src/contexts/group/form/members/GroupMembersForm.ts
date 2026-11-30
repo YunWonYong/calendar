@@ -165,6 +165,7 @@ const newMember = (state: GroupMembersFormState, member: GroupMemberType) => {
         changeMembers,
         formData,
         isDirty: checkDirty(changeMembers),
+        errorCode: undefined,
     };
 };
 
@@ -207,7 +208,8 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
         ...state,
         formData,
         changeMembers,
-        isDirty: checkDirty(changeMembers)
+        isDirty: checkDirty(changeMembers),
+        errorCode: undefined,
     };
 };
 
@@ -273,7 +275,8 @@ const modifyMember = (state: GroupMembersFormState, member: GroupMemberType) => 
         ...state,
         formData,
         changeMembers,
-        isDirty: checkDirty(changeMembers)
+        isDirty: checkDirty(changeMembers),
+        errorCode: undefined,
     };
 };
 
@@ -285,5 +288,10 @@ export const reducer: GroupFormReducerType<GroupMembersFormState> = (state, acti
             return removeMember(state, action.userId);
         case GROUP_MEMBERS_FORM_ACTIONS.MODIFY_MEMBER:
             return modifyMember(state, action.data);
+        case GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE:
+            return {
+                ...state,
+                errorCode: action.errorCode,
+            };
     }
 };

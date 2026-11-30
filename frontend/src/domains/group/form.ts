@@ -20,7 +20,8 @@ import type { PlanTypeIds } from "../plan/planType";
 import type { BGId } from "./emblemBg";
 import type { IconId } from "./emblemIcon";
 import type { GroupVisibilityTypes } from "./group";
-import type { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE, GroupMemberManipulationType, GroupMemberType } from "./member";
+import type { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE, } from "./member";
+import type { GroupMemberErrorCode, GroupMemberManipulationType, GroupMemberType } from "./member";
 
 export const GROUP_FORM_TYPE = {
     BASIC: "BASIC",
@@ -184,6 +185,7 @@ export type GroupChangeMembersType = Record<number, GroupChangeMemberType>;
 export type GroupMembersFormState = {
     changeMembers: GroupChangeMembersType;
     searchOptions: GroupMemberSearchOptions;
+    errorCode?: GroupMemberErrorCode;
 } & GroupFormState<GroupMembersFormData, Record<number, GroupMemberType>>;
 
 export type GroupMembersContextType = {
@@ -232,7 +234,8 @@ export const GROUP_MEMBERS_FORM_ACTIONS = {
     CHANGE_SEARCH_VALUE: "CHANGE_SEARCH_VALUE",
     ADD_MEMBER: "ADD_MEMBER",
     REMOVE_MEMBER: "REMOVE_MEMBER",
-    MODIFY_MEMBER: "MODIFY_MEMBER"
+    MODIFY_MEMBER: "MODIFY_MEMBER",
+    SET_ERROR_CODE: "SET_ERROR_CODE",
 } as const;
 export type GroupMembersFormActionType = typeof GROUP_MEMBERS_FORM_ACTIONS[keyof typeof GROUP_MEMBERS_FORM_ACTIONS];
 
@@ -289,6 +292,10 @@ export type GroupMembersFormAction =
     {
         type: typeof GROUP_MEMBERS_FORM_ACTIONS.MODIFY_MEMBER;
         data: GroupMemberType;
+    } |
+    {
+        type: typeof GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE;
+        errorCode: GroupMemberErrorCode;
     };
 
 export type GroupActionForState<T extends GroupReducerState> =
