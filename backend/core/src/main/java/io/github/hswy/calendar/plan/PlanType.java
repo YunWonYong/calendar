@@ -3,7 +3,6 @@ package io.github.hswy.calendar.plan;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum PlanType {
     FREE(0),
@@ -46,7 +45,7 @@ public enum PlanType {
         return planId >= MIN_PLAN_ID && planId <= MAX_PLAN_ID;
     }
 
-    @JsonValue
+    // @JsonValue
     public Long getPlanId() {
         return this.planId;
     }
