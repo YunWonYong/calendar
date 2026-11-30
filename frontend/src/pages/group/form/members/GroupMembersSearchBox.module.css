@@ -46,11 +46,12 @@
     height: 220px;
     position: absolute;
     top: 3rem;
-    background-color: var(--bg-color);
+    background-color: var(--inverse-bg-color);
     color: var(--text-color);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--inverse-border-color);
     box-sizing: border-box;
-    padding: 0.3rem;
+    padding-left: 7px;
+    z-index: 10;
 }
 
 .search_failed_box_wrap {
@@ -86,7 +87,7 @@
     justify-content: space-between;
     align-items: center;
     box-sizing: border-box;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--inverse-border-color);
     border-radius: 5px;
     padding: 0.3rem;
 }
