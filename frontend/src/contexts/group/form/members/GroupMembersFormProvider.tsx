@@ -10,19 +10,18 @@ import { getDefaultState, reducer } from "./GroupMembersForm";
 import GroupMembersFormContext from "./GroupMembersFormContext";
 
 import type { GroupMemberFormDataType, GroupMembersContextType, GroupMembersFormState } from "@/domains/group/form";
-import type { GroupMemberServerData, GroupMemberType } from "@/domains/group/member";
-import type { GroupMemberErrorCode, GroupMemberTypes } from "@/domains/group/member";
+import type { GroupMemberErrorCode, GroupMemberServerData, GroupMemberType, GroupMemberTypes } from "@/domains/group/member";
 import type { PlanBenefitType } from "@/domains/plan/planContextType";
 
 const checkAddedMaxMemberCount = (members: GroupMemberFormDataType[], targetMemberType: GroupMemberTypes, maxCount: number): GroupMemberErrorCode | null => {
     if (targetMemberType === GROUP_MEMBER_TYPE.SUB_LEADER) {
         const subLeaders = members.filter(member => member.type === targetMemberType);
 
-        if (subLeaders.length + 1 === maxCount) {
+        if (subLeaders.length + 1 > maxCount) {
             return GROUP_MEMBER_ERROR_CODE.EXCEED_SUB_LEADER_MEMBERS;
         }
     } else if (targetMemberType === GROUP_MEMBER_TYPE.NORMAL) {
-        if (members.length + 1 === maxCount) {
+        if (members.length + 1 > maxCount) {
             return GROUP_MEMBER_ERROR_CODE.EXCEED_NORMAL_MEMBERS;
         }
     }
