@@ -1,15 +1,37 @@
-import { isNull } from "@/lib/validation/validation";
+
+import { useMemo } from "react";
+
+import NotInitializedError from "@/lib/context/NotInitializedError";
+import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import useAuth from "../auth/useAuth";
+import usePlan from "../plan/UsePlan";
 
 const useUserInfo = () => {
-    const ctx = useAuth();
+    const { plans } = usePlan();
+    const { isLoading, userInfo } = useAuth();
+    
+    const planBenefit = useMemo(() => {
+        if (isLoading || isNullOrUndefined(userInfo)) {
+            return null;
+        }
 
-    if (!ctx.isLogin || isNull(ctx.userInfo)) {
-        throw new Error("Unauthorized: Login is required to access user information.");
+        if (isNullOrUndefined(plans)|| isNullOrUndefined(plans[userInfo.planType])) {
+            return null;
+        }
+
+        return plans[userInfo.planType].benefits;
+    }, [isLoading, userInfo, plans]);
+
+        
+    if (isNullOrUndefined(planBenefit) || isNullOrUndefined(userInfo) || isNullOrUndefined(planBenefit)) {
+        throw new NotInitializedError("useUserInfo");
     }
 
-    return ctx.userInfo;
+    return {
+        userInfo,
+        planBenefit,
+    };
 };
 
 export default useUserInfo;

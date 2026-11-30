@@ -21,7 +21,7 @@ import type { LocaleType } from "@/domains/locale/locale";
 import type { PlanTypeIds } from "@/domains/plan/planType";
 
 const GroupBasicRadioForm = () => {
-    const userInfo = useUserInfo();
+    const { userInfo } = useUserInfo();
     const { maxOwnedGroupMemberPlanId, maxSubLeaderPlanId, visibilityType } = useGroupBasicRadioForm();
     return (
         <article>
