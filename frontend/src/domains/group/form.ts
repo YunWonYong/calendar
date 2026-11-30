@@ -20,8 +20,7 @@ import type { PlanTypeIds } from "../plan/planType";
 import type { BGId } from "./emblemBg";
 import type { IconId } from "./emblemIcon";
 import type { GroupVisibilityTypes } from "./group";
-import type { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE, } from "./member";
-import type { GroupMemberErrorCode, GroupMemberManipulationType, GroupMemberType } from "./member";
+import type { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE, GroupMemberErrorCode, GroupMemberManipulationType, GroupMemberType, } from "./member";
 
 export const GROUP_FORM_TYPE = {
     BASIC: "BASIC",
@@ -184,7 +183,6 @@ export type GroupChangeMembersType = Record<number, GroupChangeMemberType>;
 
 export type GroupMembersFormState = {
     changeMembers: GroupChangeMembersType;
-    searchOptions: GroupMemberSearchOptions;
     errorCode?: GroupMemberErrorCode;
 } & GroupFormState<GroupMembersFormData, Record<number, GroupMemberType>>;
 

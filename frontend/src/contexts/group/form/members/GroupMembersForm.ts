@@ -1,5 +1,5 @@
 import { GROUP_MEMBERS_FORM_ACTIONS } from "@/domains/group/form";
-import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE } from "@/domains/group/member";
+import { GROUP_MEMBER_ERROR_CODE, GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE } from "@/domains/group/member";
 import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import type { GroupChangeMembersType, GroupFormReducerType, GroupMemberFormDataType, GroupMembersFormData, GroupMembersFormState } from "@/domains/group/form";
@@ -33,10 +33,7 @@ export const getDefaultState = (formData?: GroupMemberServerData) => {
         changeMembers: {},
         isDirty: false,
         isValid: true,
-        searchOptions: {
-            input: "",
-            errorCode: undefined
-        },
+        errorCode: undefined,
     };
     return state;
 };
@@ -173,7 +170,12 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
     let formData = state.formData;
     const oldMember = getFormDataMember(formData.members, memberUserId);
 
-    if (isNullOrUndefined(oldMember) || oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.REMOVE) {
+    if (isNullOrUndefined(oldMember) ) {
+        return {
+            ...state,
+            errorCode: GROUP_MEMBER_ERROR_CODE.NOT_FOUND_MEMBER,
+        };
+    } else if (oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.REMOVE) {
         return state;
     }
 
@@ -216,11 +218,16 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
 const modifyMember = (state: GroupMembersFormState, member: GroupMemberType) => {
     let formData = state.formData;
     const oldMember = getFormDataMember(formData.members, member.userId);
-
-    if (isNullOrUndefined(oldMember) || oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.REMOVE) {
+    
+    if (isNullOrUndefined(oldMember) ) {
+        return {
+            ...state,
+            errorCode: GROUP_MEMBER_ERROR_CODE.NOT_FOUND_MEMBER,
+        };
+    } else if (oldMember.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.REMOVE) {
         return state;
     }
-    
+
     let changeMembers = state.changeMembers;
     const originMember = getOriginMember(member.userId, state.oldFormData);
 
