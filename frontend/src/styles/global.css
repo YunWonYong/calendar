@@ -31,9 +31,19 @@
     --calendar-mission-dot-color: #f59e0b;
 }
 
-body {
+body,
+#root {
     margin: 0;
     padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#theme--context {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -43,26 +53,16 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: normal;
 }
 
-a {
-    color: var(--text-color);
-    text-decoration: none;
-}
-
-a:hover,
-a:visited {
-    color: var(--text-color);
-}
-
 #root {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none; 
-  
-  -webkit-user-drag: none;
-  -khtml-user-drag: none;
-  -moz-user-drag: none;
-  -o-user-drag: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none; 
+
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
 }
 
 ul, li {
