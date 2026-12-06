@@ -1,0 +1,45 @@
+.nav {
+    width: 100%;
+    min-width: 480px;
+    display: flex;
+    justify-content: space-around;
+    gap: 15px;
+}
+
+.personal {
+    background-color: var(--calendar-transaction-dot-color);
+}
+
+.family {
+    background-color: var(--calendar-mission-dot-color);
+}
+
+.enterprise {
+    background-color: var(--calendar-schedule-dot-color);
+}
+
+.btn {
+    width: 120px;
+    height: 38px;
+    border-width: 0;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+    opacity: 0.6;
+}
+
+.btn:hover:not(:disabled),
+.btn[data-current-plan-category="true"] {
+    filter: none;
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.5);
+    transform: none;
+    opacity: 1;
+}
+
+.btn[data-current-plan-category="true"]:hover:not(:disabled) {
+    cursor: unset;
+}
+
+.btn_title {
+    color: var(--white-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+}

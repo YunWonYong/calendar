@@ -1,0 +1,8 @@
+.intro {
+    height: 100vh;
+    background-color: var(--bg-color);
+}
+
+.cards_wrap {
+    height: 100vh;
+}

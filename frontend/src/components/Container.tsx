@@ -1,5 +1,6 @@
 import type { FC, HTMLAttributes, ReactNode } from "react";
 import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 
 import styles from "./Container.module.css";
 
@@ -12,6 +13,23 @@ const Container: FC<ContainerProps> = ({ children, className, onReachEnd, ...pro
     const containerRef = useRef<HTMLDivElement | null>(null);
     const sentinelRef = useRef<HTMLDivElement | null>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
+    const { hash } = useLocation();
+
+    useEffect(() => {
+        if (!hash) return;
+
+        const element = document.querySelector(hash);
+
+        if (!element) return;
+
+        requestAnimationFrame(() => {
+            element.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        });
+    }, [hash]);
+
     useEffect(() => {
         const root = containerRef.current;
         const sentinel = sentinelRef.current;

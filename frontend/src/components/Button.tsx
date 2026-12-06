@@ -25,7 +25,7 @@ const Button: FC<ButtonProps> = (props) => {
                     props.onClick
                 )
             }}
-            className={ `${className} ${styles.btn} ${styles[size]} ${styles[color]} ${isBarButtonType? styles.bar: ""}` }
+            className={ `${styles.btn} ${styles[size]} ${styles[color]} ${isBarButtonType? styles.bar: ""} ${className}` }
         >
             {
                 title 
