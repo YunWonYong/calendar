@@ -18,6 +18,12 @@
     overflow: hidden;
 }
 
+.selected-locale-box[data-display-mode="cycle"] {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+}
+
 .selected-locale-label-wrap {
     flex: 1;
     text-align: center;
@@ -27,6 +33,12 @@
     width: 80px;
     position: absolute;
     display: none;
+}
+
+.locale-drop-box[data-display-mode="cycle"] {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
 }
 
 .locale-drop-box[data-open="true"] {
@@ -71,6 +83,10 @@
     color: var(--text-color-muted);
 }
 
+.locale-label-wrap[data-display-mode="cycle"] {
+    border-radius: 50%;
+}
+
 .locale-label-wrap:hover {
     background-color: var(--bg-color);
     border-color: var(--border-color);
@@ -92,4 +108,10 @@
     font-weight: 900;
     vertical-align: super;
     color: inherit;
+}
+
+.locale-code[data-display-mode="cycle"] {
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: baseline;
 }
