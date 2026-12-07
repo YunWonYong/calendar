@@ -255,13 +255,13 @@ const RadioButtonBox: FC<RadioButtonBoxProps> = ({ title, list, informationButto
             <div
                 className={ styles.radioButtonBoxTitleWrap }
             >
-                <h3
+                <h4
                     className={ styles.radioButtonBoxTitle }
                 >
                     {
                         title 
                     }
-                </h3>
+                </h4>
                 {
                     informationButton &&
                         <InformationButtonBox>
