@@ -16,3 +16,9 @@
 .input {
     min-height: 3rem;
 }
+
+@media (max-width: 640px) {
+    .basic_form_wrap_inner  {
+        gap: 0.6rem;
+    }
+}
