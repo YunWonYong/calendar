@@ -1,11 +1,12 @@
 import type { FC } from "react";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 
 import { TextInput } from "@/components/form/TextInput";
 import { GROUP_FORM_NAME_INPUT } from "@/domains/group/form";
 import useGroupBasicInputForm from "@/hooks/group/form/basic/UseGroupBasicInputForm";
 import useLocale from "@/hooks/locale/useLocale";
 import { getInvalidErrorMessageByLocale } from "@/lib/validation/errorMessage";
+import { isEmpty } from "@/lib/validation/validation";
 
 import styles from "./GroupBasicInputForm.module.css";
 
@@ -25,10 +26,12 @@ const GroupBasicInputForm = () => {
                 <GroupBasicInputBox 
                     mode="EDIT"
                     formData={ fullName }
+                    required={ true }
                 />
                 <GroupBasicInputBox 
                     mode="EDIT"
                     formData={ shortName }
+                    required={ true }
                 />
             </div>
         </article>
@@ -39,6 +42,7 @@ type GroupBasicInputBoxProps =
     {
         mode: "EDIT",
         formData: GroupFormBasicNameType;
+        required?: boolean;
     } |
     {
         mode: "PREVIEW",
@@ -70,19 +74,31 @@ export const GroupBasicInputBox: FC<GroupBasicInputBoxProps> = memo((props) => {
     );
 });
 
-const InputBox: FC<{ locale: LocaleType; isPreview?: boolean; } & GroupFormBasicNameType> = memo(({ locale, isPreview = false, changeNameType, errorMessageType, onChange, value, min, max }) => {
+const InputBox: FC<{ locale: LocaleType; isPreview?: boolean; required?: boolean; } & GroupFormBasicNameType> = memo(({ locale, isPreview = false, changeNameType, errorMessageType, onChange, value, min, max, required }) => {
     const localeText = GROUP_FORM_NAME_INPUT[locale][changeNameType];
-    const isError = errorMessageType !== null;
-    const errorMessage = isError 
-        ?   getInvalidErrorMessageByLocale(
-            errorMessageType, 
-            locale,
-            {
-                maxLength: max,
-                minLength: min
-            }
-        )
-        :   undefined;
+    const { isError, helerText } = useMemo(() => {
+        if (value.length > 0 && errorMessageType !== null) {
+            return {
+                isError: true,
+                helerText: getInvalidErrorMessageByLocale(
+                    errorMessageType,
+                    locale,
+                    {
+                        maxLength: max,
+                        minLength: min
+                    }
+                ),
+            };
+        }
+
+        return {
+            isError: false,
+            helerText: isEmpty(value)
+                ?   localeText.DESCRIPTION
+                :   undefined,
+        };
+    }, [locale, value, errorMessageType, max, min, localeText.DESCRIPTION]);
+    
     return (
         <TextInput
             id={ changeNameType }
@@ -90,30 +106,17 @@ const InputBox: FC<{ locale: LocaleType; isPreview?: boolean; } & GroupFormBasic
             label={ localeText.LABEL }
             placeholder={ isPreview? "": localeText.PLACEHOLDER }
             onChange={ onChange }
-            containerClassName={ styles.basicFormNameInputContainer }
-            labelClassName={ styles.basicFormNameFieldLabel }
-            className={ styles.input }
             min={ min }
             minLength={ min }
             max={ max }
             maxLength={ max }
-        >
-            {
-                !isPreview &&
-                    <span
-                        className={ styles.basicFormNameFieldHelperText }
-                        data-is-error={ isError }
-                    >
-                        {
-                            value.length === 0
-                                ?   localeText.DESCRIPTION
-                                :   isError
-                                        ? errorMessage 
-                                        : undefined 
-                        }
-                    </span>
-            }
-        </TextInput>
+            disabled={ isPreview }
+            readOnly={ isPreview }
+            required={ required }
+            isError={ isError }
+            helperText={ helerText }
+            className={ styles.input }
+        />
     );
 });
 
