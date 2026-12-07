@@ -88,6 +88,13 @@ const config: Configuration = {
                     filename: "assets/images/[name].[hash:8][ext][query]",
                 },
             },
+            {
+                test: /\.(woff2?|eot|ttf|otf)$/i,
+                type: "asset/resource",
+                generator: {
+                    filename: "assets/fonts/[name].[contenthash][ext]"
+                },
+            }
         ],
     },
     resolve: {

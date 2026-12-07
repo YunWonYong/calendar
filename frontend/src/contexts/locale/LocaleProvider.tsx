@@ -1,5 +1,5 @@
 import type { FC, ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { LOCALE } from "@/domains/locale/locale";
 import { getLocaleFromLocalStorage, saveLocaleFromLocalStorage } from "@/localStorage/api";
@@ -7,8 +7,20 @@ import { getLocaleFromLocalStorage, saveLocaleFromLocalStorage } from "@/localSt
 import LocaleContext from "./LocaleContext";
 
 import type { LocaleType } from "@/domains/locale/locale";
+import { isEmpty, isNullOrUndefined } from "@/lib/validation/validation";
+
+const LOCALE_HTML_LANG: Record<LocaleType, string> = {
+    [LOCALE.KR]: "ko",
+    [LOCALE.EN]: "en",
+    [LOCALE.JP]: "ja",
+    [LOCALE.ZH]: "zh-CN"
+};
 
 const getDefaultLocale = (): LocaleType => {
+    if (isNullOrUndefined(navigator) || isEmpty(navigator.languages)) {
+        return LOCALE.EN;
+    }
+
     const languages = navigator.languages.length > 0
         ? navigator.languages
         : [navigator.language];
@@ -48,6 +60,14 @@ const LocaleProvider: FC<{ children: ReactNode; }> = ({ children }) => {
         saveLocaleFromLocalStorage(defaultLocale);
         return defaultLocale;
     });
+
+    useEffect(() => {
+        if (document && document.documentElement) {
+            const html = document.documentElement;
+            html.lang = LOCALE_HTML_LANG[locale];
+            html.dataset.locale = locale;
+        }
+    }, [locale]);
 
     const orderedLocaleList = useMemo(() => {
         return [
