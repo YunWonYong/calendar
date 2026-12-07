@@ -9,7 +9,7 @@
 }
 
 .tab_list {
-    height: 55px;
+    height: 45px;
     display: flex;
     align-items: stretch;
     gap: 8px;
@@ -37,7 +37,7 @@
     background-color: var(--bg-color-muted);
     box-sizing: border-box;
     flex: 0 0 150px;
-    min-height: 38px;
+    min-height: 32px;
     border: 1px solid var(--border-color-muted);
     border-top-right-radius: 12px;
     border-top-left-radius: 12px;
@@ -102,21 +102,21 @@
     border-radius: 4px;
 }
 
-.content {
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-}
-
 @media (max-width: 640px) {
     .container {
-        gap: 20px;
+        gap: 10px;
+    }
+
+    .tab_list {
+        height: 40px;
+        gap: 2px;
     }
 
     .tab {
-        padding: 10px 12px;
-        width: 110px;
-        min-height: 22px;
+        padding: 5px 7px;
+        width: 50px;
+        flex: 0 0 100px;
+        min-height: 12px;
         font-size: 11px;
     }
 }

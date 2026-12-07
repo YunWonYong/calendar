@@ -11,6 +11,7 @@ import GroupNormalEmblemForm from "./GroupNormalEmblemForm";
 
 import styles from "./GroupEmblemForm.module.css";
 
+import Container from "@/components/Container";
 import type { GroupEmblemTypes } from "@/domains/group/form";
 import type { LocaleType } from "@/domains/locale/locale";
 
@@ -26,15 +27,13 @@ const GroupEmblemForm = () => {
                 currentEmblemType={ currentEmblemType }
                 onChangeEmblemType={ onChangeEmblemType }
             />
-            <div
-                className={ styles.content }
-            >
+            <Container>
                 {
                     currentEmblemType === GROUP_EMBLEM_TYPE.NORMAL
                         ? <GroupNormalEmblemForm />
                         : <GroupCustomEmblemForm />
                 }
-            </div>
+            </Container>
         </section>
     );
 };
