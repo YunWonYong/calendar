@@ -24,7 +24,9 @@ const GroupBasicRadioForm = () => {
     const { userInfo } = useUserInfo();
     const { maxOwnedGroupMemberPlanId, maxSubLeaderPlanId, visibilityType } = useGroupBasicRadioForm();
     return (
-        <article>
+        <article
+            className={ styles.basicFormWrap }
+        >
             <GroupBasicPlanIdRadioButtonForm
                 mode={ GROUP_FORM_MODE.EDIT }
                 userPlanId={ userInfo.planId }
@@ -255,13 +257,13 @@ const RadioButtonBox: FC<RadioButtonBoxProps> = ({ title, list, informationButto
             <div
                 className={ styles.radioButtonBoxTitleWrap }
             >
-                <h4
+                <span
                     className={ styles.radioButtonBoxTitle }
                 >
                     {
                         title 
                     }
-                </h4>
+                </span>
                 {
                     informationButton &&
                         <InformationButtonBox>

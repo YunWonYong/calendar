@@ -1,3 +1,9 @@
+.basic_form_wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
 .radio_button_box_wrap {
     width: 100%;
     box-sizing: border-box;
@@ -9,6 +15,14 @@
     display: flex;
     align-items: center;
     gap: 5px;
+}
+
+.radio_button_box_title {
+    display: block;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .visibility_info_box {
@@ -26,6 +40,7 @@
 
 .plan_id_radio_button_info_text {
     font-size: 0.8rem;
+    color: var(--black-color);
 }
 
 .plan_id_radio_button_info_description {
@@ -54,6 +69,10 @@
 }
 
 @media (max-width: 640px) {
+    .basic_form_wrap  {
+        gap: 0.6rem;
+    }
+
     .radio_button_box_wrap {
         padding-top: 1rem;
     }
