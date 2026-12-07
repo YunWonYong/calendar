@@ -26,6 +26,7 @@ const Button: FC<ButtonProps> = (props) => {
                 )
             }}
             className={ `${styles.btn} ${styles[size]} ${styles[color]} ${isBarButtonType? styles.bar: ""} ${className}` }
+            data-title-type={ typeof title }
         >
             {
                 title 
