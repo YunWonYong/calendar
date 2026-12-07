@@ -6,9 +6,7 @@
 
 .group-create-step-list {
     display: flex;
-    flex-direction: row;
     align-items: flex-start;
-    gap: 0;
     width: 75%;
 }
 
@@ -29,7 +27,7 @@
     content: "";
     position: absolute;
     top: 19px;
-    left: 35%;
+    left: calc(100% - 34px);
     width: calc(100% - 38px);
     border-top: 1px solid var(--border-color-muted);
     z-index: 0;
@@ -56,11 +54,6 @@
 }
 
 .group-create-step-title {
-    width: 100%;
-    max-width: 88px;
-
-    font-size: 11px;
-    line-height: 1.4;
     color: var(--text-color-muted);
     text-align: center;
     overflow-wrap: break-word;
