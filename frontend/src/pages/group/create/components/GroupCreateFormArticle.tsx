@@ -1,5 +1,6 @@
 import useGroupCreateForm from "@/hooks/group/create/UseGroupCreateForm";
 
+import Container from "@/components/Container";
 import styles from "./GroupCreateFormArticle.module.css";
 
 const GroupCreateFormArticle = () => {
@@ -8,10 +9,12 @@ const GroupCreateFormArticle = () => {
         <article
             className={ styles.groupCreateFromArticle }
         >
-            {
-                FormComponent && 
-                    <FormComponent />
-            }
+            <Container>
+                {
+                    FormComponent && 
+                        <FormComponent />
+                }
+            </Container>
         </article>
     );
 };
