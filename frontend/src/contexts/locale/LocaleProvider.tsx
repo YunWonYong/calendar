@@ -1,14 +1,14 @@
 import type { FC, ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 
+import { consoleLogger } from "@/analytics/logger/console";
 import { LOCALE } from "@/domains/locale/locale";
+import { isEmpty, isNullOrUndefined } from "@/lib/validation/validation";
 import { getLocaleFromLocalStorage, saveLocaleFromLocalStorage } from "@/localStorage/api";
 
 import LocaleContext from "./LocaleContext";
 
-import { consoleLogger } from "@/analytics/logger/console";
 import type { LocaleType } from "@/domains/locale/locale";
-import { isEmpty, isNullOrUndefined } from "@/lib/validation/validation";
 
 
 const LOCALE_HTML_LANG: Record<LocaleType, string> = {
@@ -60,6 +60,7 @@ const getDefaultLocale = (): LocaleType => {
 const getLinkTagId = (locale: LocaleType): string => {
     return `${LOCALE_FONT_LINK_TAG_ID}_${locale}`;
 }
+
 const checkAlreadLinkTag = (locale: LocaleType): boolean => {
     const linkTag = document.getElementById(getLinkTagId(locale));
     return !isNullOrUndefined(linkTag);
@@ -93,7 +94,7 @@ const makeDownloadFontLinkTag = (locale: LocaleType, url: string): HTMLLinkEleme
                 `${locale} locale font load result: `,
                 loadedFonts.length > 0
             );
-        } catch(e) {
+        } catch (e) {
             consoleLogger.warn(
                 `${locale} locale font load failed: `,
                 e
@@ -106,6 +107,7 @@ const makeDownloadFontLinkTag = (locale: LocaleType, url: string): HTMLLinkEleme
         consoleLogger.error(`${locale} locale font stylesheet load failed.`);
         linkTag.remove();
     };
+
     return linkTag;
 };
 
@@ -130,10 +132,12 @@ const LocaleProvider: FC<{ children: ReactNode; }> = ({ children }) => {
         const html = document.documentElement;
         html.lang = LOCALE_HTML_LANG[locale];
         html.dataset.locale = locale;
+
         if (locale === LOCALE.JP || locale === LOCALE.ZH) {
             if (checkAlreadLinkTag(locale)) {
                 return;
             }
+
             // 일본어나 중국어 폰트는 동적으로 로딩 처리.
             const url = LOCALE_FONT_URLS[locale];
             const linkTag = makeDownloadFontLinkTag(locale, url);
