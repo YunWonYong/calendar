@@ -1,34 +1,61 @@
-import type { FC, InputHTMLAttributes, ReactNode } from "react";
+import type { FC, InputHTMLAttributes } from "react";
 
+import styles from "./TextInput.module.css";
 
 export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
     id: string;
     label?: string;
+    helperText?: string;
+    isError?: boolean;
     labelClassName?: string;
     containerClassName?: string;
-    children?: ReactNode;
+    helperTextClassName?: string;
 };
 
-export const TextInput: FC<TextInputProps> = ({ id, label, labelClassName = "", containerClassName = "", children, ...restProps }) => {
+export const TextInput: FC<TextInputProps> = (props) => {
+    const { 
+        id, label, helperText, 
+        isError = false, required = false,
+        labelClassName = "", containerClassName = "", helperTextClassName = "", className = "",
+        ...restProps 
+    } = props;
+
+    const containerClass = `${styles.container} ${containerClassName}`;
+    const labelClass = `${styles.label} ${labelClassName}`;
+    const inputClass = `${styles.input} ${className}`;
+    const helperTextClass = `${styles.helper} ${helperTextClassName}`;
     return (
-        <label 
-            className={ containerClassName }
-            htmlFor={ id }
+        <div
+            className={ containerClass }
         >
             {
-                label && (
-                    <span className={ labelClassName }>
-                        { label }
-                    </span>
-                )
+                label &&
+                    <div>
+                        <label
+                            className={ labelClass }
+                            htmlFor={ id }
+                        >
+                            {
+                                label
+                            }
+                        </label>
+                    </div>
             }
             <input
                 id={ id }
                 { ...restProps }
+                className={ inputClass }
+                required={ required }
+                data-is-error={ isError }
             />
-            {
-                children
-            }
-        </label>
+            <span
+                className={ helperTextClass }
+                data-is-error={ isError }
+            >
+                {
+                    helperText
+                }
+            </span>
+        </div>
     );
 };
