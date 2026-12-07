@@ -1,0 +1,63 @@
+.container {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.label {
+    display: block;
+
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.radio {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    margin: 0;
+
+    border: 2px solid var(--inverse-bg-color);
+    border-radius: 50%;
+
+    background-color: var(--bg-color);
+    background-image: none;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+}
+
+.radio:checked {
+    border-color: var(--focus-border-color);
+    background-image: radial-gradient(
+        circle,
+        var(--focus-border-color) 0 45%,
+        transparent 52%
+    );
+}
+
+.radio:disabled {
+    cursor: initial;
+    background-image: radial-gradient(
+        circle,
+        var(--text-color-muted) 0 45%,
+        transparent 52%
+    );
+
+    opacity: 0.5;
+}
+
+.radio:read-only {
+    cursor: initial;
+    opacity: 1;
+}
