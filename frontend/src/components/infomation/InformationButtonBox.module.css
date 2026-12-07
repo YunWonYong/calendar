@@ -7,8 +7,8 @@
     display: inline-flex;
     align-items: center;
 
-    width: 18px;
-    height: 18px;
+    width: 12px;
+    height: 12px;
 
     background-color: var(--info-box-bg-color);
     color:	var(--info-box-text-color);
@@ -28,6 +28,7 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
+    color:	var(--info-box-text-color);
 
     cursor: pointer;
     flex-shrink: 0;
@@ -76,8 +77,15 @@
     transform: translate(-50%, 50%) rotate(45deg);
 }
 
-.info_box_wrap:hover .info_box,
-.info_box:hover,
-.info_box.visibility {
+.info_box_wrap[data-is-visible="true"] > .info_box,
+.info_box_wrap[data-is-visible="false"]:hover > .info_box {
     display: block;
+    cursor: unset;
+}
+
+@media (max-width: 640px) {
+    .info_box_wrap {
+        width: 12px;
+        height: 12px;
+    }
 }

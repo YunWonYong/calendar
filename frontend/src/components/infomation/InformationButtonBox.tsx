@@ -37,20 +37,20 @@ const InformationButtonBox: FC<{ children: ReactNode }> = ({ children }) => {
         <div
             ref={ boxRef }
             className={ styles.infoBoxWrap }
+            onClick={ () => setIsVisible(old => !old) }
+            data-is-visible={ isVisible }
         >
             <span
                 className={ styles.infoButton }
                 aria-label="Information"
                 aria-expanded={ isVisible }
                 aria-controls={ id }
-                onClick={ () => setIsVisible(old => !old) }
             >
                 i
             </span>
-
             <div
                 id={ id }
-                className={ `${styles.infoBox} ${isVisible ? styles.visibility : ""}` }
+                className={ `${styles.infoBox}` }
             >
                 { children }
             </div>
