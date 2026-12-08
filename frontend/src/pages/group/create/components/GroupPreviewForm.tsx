@@ -33,7 +33,9 @@ const GroupPreviewForm = () => {
 const GroupBasicPreviewForm: FC<{ formData: GroupCreateBasicFormData; }> = ({ formData }) => {
     return (
         <section>
-            <header>
+            <header
+                className={ styles.header }
+            >
                 <h3>
                     기본 정보
                 </h3>
@@ -74,7 +76,9 @@ const GroupEmblemPreviewForm: FC<{ formData: GroupCreateEmblemFormData; groupNam
     return (
         <section
         >
-            <header>
+            <header
+                className={ styles.header }
+            >
                 <h3>
                     엠블럼 정보
                 </h3>
