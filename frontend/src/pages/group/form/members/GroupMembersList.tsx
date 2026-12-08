@@ -51,13 +51,13 @@ const GroupMembersList = () => {
                 data={ members.leader }
                 isLeaderUser={ isLeaderUser }
             />
-            <MemberList 
+            <Members 
                 memberType={ GROUP_MEMBER_TYPE.SUB_LEADER }
                 list={ members.subLeader }
                 isLeaderUser={ isLeaderUser }
                 removeMember={ remove }
             />
-            <MemberList 
+            <Members 
                 memberType={ GROUP_MEMBER_TYPE.NORMAL }
                 list={ members.normal }
                 isLeaderUser={ isLeaderUser }
@@ -100,23 +100,27 @@ const LeaderMember: FC<LeaderMemberProps> = memo(({ memberType, data, invalidMes
             <article
                 className={ styles.article }
             >
-                {
-                    isNullOrUndefined(data)
-                        ?   <InvalidTextBox 
-                                { ...invalidTextBoxProps }
-                            />
-                        :   <Member 
-                                data={ data }
-                                isMe={ isLeaderUser }
-                                isLeader={ isLeaderUser }
-                            />
-                }
+                <div
+                    className={ styles.member }
+                >
+                    {
+                        isNullOrUndefined(data)
+                            ?   <InvalidTextBox 
+                                    { ...invalidTextBoxProps }
+                                />
+                            :   <Member 
+                                    data={ data }
+                                    isMe={ isLeaderUser }
+                                    isLeader={ isLeaderUser }
+                                />
+                    }
+                </div>
             </article>
         </Section>
     );
 });
 
-type MemberListProps = {
+type MembersProps = {
     memberType: GroupMemberTypes; 
     list: GroupMemberFormDataType[];
     isLeaderUser: boolean;
@@ -124,7 +128,7 @@ type MemberListProps = {
     invalidMessageCode?: GroupMemberInvalidMessageCode;
 };
 
-const MemberList: FC<MemberListProps> = memo(({ memberType, list, invalidMessageCode, isLeaderUser, removeMember }) => {
+const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode, isLeaderUser, removeMember }) => {
     const { userInfo } = useAuth();
     const invalidTextBoxProps = useMemo(() => {
         if (invalidMessageCode) {
@@ -153,53 +157,75 @@ const MemberList: FC<MemberListProps> = memo(({ memberType, list, invalidMessage
         <Section
             memberType={ memberType }
         >
-            <Container
-                className={ styles.article }
-                data-member-type={ memberType }
-            >
-                {
-                    isEmpty(list)
-                        ?   <InvalidTextBox 
-                                { ...invalidTextBoxProps }
-                            />
-                        :   <ul
-                                className={ styles.members }
-                            >
-                                {
-                                    list.map((member) => {
-                                        return (
-                                            <li
-                                                key={ member.userId }
-                                                className={ styles.member }
-                                            >
-                                                <Member 
-                                                    data={ member }
-                                                    isMe={ userInfo.id === member.userId }
-                                                />
-                                                <div
-                                                    className={ styles.buttonBox }
-                                                >
-                                                    <Button 
-                                                        eventName="GROUP_MEMBER_REMOVE"
-                                                        size="small"
-                                                        color="red"
-                                                        title="삭제"
-                                                        onClick={() => {
-                                                            removeMember(member.userId);
-                                                        }}
-                                                        disabled={ !isLeaderUser }
-                                                    />
-                                                </div>
-                                            </li>
-                                        );
-                                    })
-                                }
-                            </ul>
-                }
-            </Container>
+            {
+                isEmpty(list)
+                    ?   <InvalidTextBox 
+                            { ...invalidTextBoxProps }
+                        />
+                    :   <MemberList 
+                            list={ list }
+                            userId={ userInfo.id }
+                            isLeaderUser={ isLeaderUser }
+                        />
+            }
         </Section>
     );
 });
+
+export type MemberListProps = {
+    list: GroupMemberFormDataType[];
+    isLeaderUser?: boolean;
+    userId?: number;
+    readonly?: boolean;
+    removeMember?: (userId: number) => void;
+};
+
+export const MemberList: FC<MemberListProps> = ({ list, userId, isLeaderUser, readonly, removeMember }) => {
+    return (
+        <Container
+            className={ styles.article }
+        >
+            <ul
+                className={ styles.members }
+            >
+                {
+                    list.map((member) => {
+                        return (
+                            <li
+                                key={ member.userId }
+                                className={ styles.member }
+                            >
+                                <Member 
+                                    data={ member }
+                                    isMe={ userId === member.userId }
+                                />
+                                <div
+                                    className={ styles.buttonBox }
+                                >
+                                    {
+                                        !readonly &&
+                                            <Button 
+                                                eventName="GROUP_MEMBER_REMOVE"
+                                                size="small"
+                                                color="red"
+                                                title="삭제"
+                                                onClick={() => {
+                                                    if (removeMember) {
+                                                        removeMember(member.userId);
+                                                    }
+                                                }}
+                                                disabled={ !isLeaderUser }
+                                            />
+                                    }
+                                </div>
+                            </li>
+                        );
+                    })
+                }
+            </ul>
+        </Container>
+    );
+};
 
 type SectionProps = {
     memberType: GroupMemberTypes;
@@ -268,12 +294,16 @@ const InvalidTextBox: FC<{ messageCode: GroupMemberInvalidMessageCode; isError?:
     const { locale } = useLocale();
     return (
         <div
-            className={ styles.invalidTextBox }
-            data-is-error={ isError }
+            className={ styles.article }
         >
-            {
-                GROUP_MEMBER_INVALID_MESSAGES[locale][messageCode]
-            }
+            <div
+                className={ styles.invalidTextBox }
+                data-is-error={ isError }
+            >
+                {
+                    GROUP_MEMBER_INVALID_MESSAGES[locale][messageCode]
+                }
+            </div>
         </div>
     );
 });
