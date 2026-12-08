@@ -16,6 +16,7 @@ type GroupEmblemProp<T extends GroupEmblemTypes, D> = {
     type: T;
     size?: number;
     containerClassName?: string;
+    imageClassName?: string;
 } & D;
 
 type GroupEmblemProps = 
@@ -25,7 +26,7 @@ type GroupEmblemProps =
 export const getGroupEmblemId = ({ bgId, iconId }: { bgId: BGId; iconId: IconId; }) => `${bgId}@_@${iconId}`;
 
 const GroupEmblem: FC<GroupEmblemProps> = (props) => {
-    const { type, size = 44, containerClassName = "" } = props;
+    const { type, size = 44, containerClassName = "", imageClassName = "" } = props;
     return (
         <div
             className={ containerClassName }
@@ -40,6 +41,7 @@ const GroupEmblem: FC<GroupEmblemProps> = (props) => {
                             src={ props.url }
                             alt={ props.alt }
                             defaultSrc={ props.defaultUrl }
+                            className={ imageClassName }
                         />
             }
         </div>
