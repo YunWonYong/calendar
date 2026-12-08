@@ -3,18 +3,19 @@ import { memo, useEffect, useMemo, useState } from "react";
 
 import Container from "@/components/Container";
 import GroupEmblem from "@/components/group/GroupEmblem";
-import { GROUP_EMBLEM_TYPE, GROUP_FORM_MODE, GROUP_FORM_TITLE, GroupMemberFormDataType } from "@/domains/group/form";
+import { GROUP_EMBLEM_TYPE, GROUP_FORM_MODE, GROUP_FORM_TITLE } from "@/domains/group/form";
+import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE } from "@/domains/group/member";
 import useGroupCreateForm from "@/hooks/group/create/UseGroupCreateForm";
 import useLocale from "@/hooks/locale/useLocale";
 
 import { GroupBasicInputBox } from "../../form/basic/GroupBasicInputForm";
 import { GroupBasicPlanIdRadioButtonForm, GroupBasicVisibilityRadioButtonForm } from "../../form/basic/GroupBasicRadioForm";
+import { MemberList } from "../../form/members/GroupMembersList";
 
 import styles from "./GroupPreviewForm.module.css";
 
 import type { GroupCreateBasicFormData, GroupCreateEmblemFormData, GroupCreateMembersFormData } from "@/domains/group/create";
-import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE } from "@/domains/group/member";
-import { MemberList } from "../../form/members/GroupMembersList";
+import type { GroupMemberFormDataType } from "@/domains/group/form";
 
 type GroupPreviewFormProps<T> = {
     formData: T;
@@ -164,6 +165,7 @@ const GroupMembersPreviewForm: FC<GroupPreviewFormProps<GroupCreateMembersFormDa
         const memberTypeSortedMembers =  ascUserIdSortedMembers.sort((prev, next) => {
             const prevOrderNo = orderBook[prev.type];
             const nextOrderNo = orderBook[next.type];
+
             if (prevOrderNo < nextOrderNo) {
                 return 1;
             }

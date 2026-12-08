@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { memo } from "react";
 
 import { trackClickAndPreventDefault } from "@/analytics/button";
+import Container from "@/components/Container";
 import { GROUP_EMBLEM_TYPE, GROUP_FORM_EMBLEM_HEADER_TEXT } from "@/domains/group/form";
 import useGroupEmblemForm from "@/hooks/group/form/emblem/UseGroupEmblemForm";
 import useLocale from "@/hooks/locale/useLocale";
@@ -11,7 +12,6 @@ import GroupNormalEmblemForm from "./GroupNormalEmblemForm";
 
 import styles from "./GroupEmblemForm.module.css";
 
-import Container from "@/components/Container";
 import type { GroupEmblemTypes } from "@/domains/group/form";
 import type { LocaleType } from "@/domains/locale/locale";
 
