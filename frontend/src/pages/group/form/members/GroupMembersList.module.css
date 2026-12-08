@@ -40,16 +40,13 @@
 .article {
     background-color: var(--content-bg-color);
     min-height: 64px;
+    height: 100%;
     box-sizing: border-box;
     border: 1px solid var(--content-border-color);
     border-radius: 5px;
     padding: 0.5rem 0.3rem;
 
     box-shadow: 0 2px 5px var(--content-box-shadow-color);
-}
-
-.section[data-member-type="subLeader"] .article {
-    height: 100%;
 }
 
 .invalid_text_box {

@@ -166,6 +166,7 @@ const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode, 
                             list={ list }
                             userId={ userInfo.id }
                             isLeaderUser={ isLeaderUser }
+                            removeMember={ removeMember }
                         />
             }
         </Section>
