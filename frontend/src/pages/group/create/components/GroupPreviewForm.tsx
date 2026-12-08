@@ -11,10 +11,14 @@ import { GroupBasicPlanIdRadioButtonForm, GroupBasicVisibilityRadioButtonForm } 
 
 import type { GroupCreateBasicFormData, GroupCreateEmblemFormData } from "@/domains/group/create";
 
+import styles from "./GroupPreviewForm.module.css";
+
 const GroupPreviewForm = () => {
     const { formData } = useGroupCreateForm();
     return (
-        <Container>
+        <Container
+            className={ styles.wrap }
+        >
             <GroupBasicPreviewForm 
                 formData={ formData.BASIC }
             />
@@ -30,11 +34,13 @@ const GroupBasicPreviewForm: FC<{ formData: GroupCreateBasicFormData; }> = ({ fo
     return (
         <section>
             <header>
-                <h2>
+                <h3>
                     기본 정보
-                </h2>
+                </h3>
             </header>
-            <article>
+            <article
+                className={ styles.article }
+            >
                 <GroupBasicInputBox
                     mode={ GROUP_FORM_MODE.PREVIEW }
                     data={ formData.fullName }
@@ -44,7 +50,9 @@ const GroupBasicPreviewForm: FC<{ formData: GroupCreateBasicFormData; }> = ({ fo
                     data={ formData.shortName }
                 />
             </article>
-            <article>
+            <article
+                className={ styles.article }
+            >
                 <GroupBasicPlanIdRadioButtonForm
                     mode={ GROUP_FORM_MODE.PREVIEW }
                     data={ formData.maxOwnedGroupMemberPlanId }
@@ -64,42 +72,55 @@ const GroupBasicPreviewForm: FC<{ formData: GroupCreateBasicFormData; }> = ({ fo
 
 const GroupEmblemPreviewForm: FC<{ formData: GroupCreateEmblemFormData; groupName: string; }> = ({ groupName, formData }) => {
     return (
-        <section>
+        <section
+        >
             <header>
-                <h2>
+                <h3>
                     엠블럼 정보
-                </h2>
+                </h3>
             </header>
-            <article>
-                {
-                    formData.type === GROUP_EMBLEM_TYPE.NORMAL
-                        ?   <GroupEmblem 
-                                type={ GROUP_EMBLEM_TYPE.NORMAL }
-                                id={ formData.id }
-                            />
-                        :   <GroupCustomEmblemPreviewForm 
-                                file={ formData.file }
-                                groupName={ groupName }
-                            />
-                }
+            <article
+                className={ styles.article }
+            >
+                <div
+                    className={ styles.emblemPreviewWrap }
+                >
+                    {
+                        formData.type === GROUP_EMBLEM_TYPE.NORMAL
+                            ?   <GroupEmblem 
+                                    type={ GROUP_EMBLEM_TYPE.NORMAL }
+                                    id={ formData.id }
+                                    containerClassName={ styles.emblemImageContainer }
+                                    size={ 256 }
+                                />
+                            :   <GroupCustomEmblemPreviewForm 
+                                    file={ formData.file }
+                                    groupName={ groupName }
+                                />
+                    }
+                </div>
             </article>
         </section>
     );
 };
 
 const GroupCustomEmblemPreviewForm = ({ file, groupName }: { file: File; groupName: string; }) => {
-    const [url, setUrl] = useState<string>(() => URL.createObjectURL(file));
+    const [url, setUrl] = useState<string>("");
     useEffect(() => {
+        const url = URL.createObjectURL(file);
+        setUrl(url);
         return () => {
             URL.revokeObjectURL(url);
             setUrl("");
         };
-    }, [url]);
+    }, [file]);
     return (
         <GroupEmblem 
-            type={ "custom" }
+            type={ GROUP_EMBLEM_TYPE.CUSTOM }
             url={ url }
             alt={ `${groupName} preview emblem image` }
+            containerClassName={ styles.emblemImageContainer }
+            imageClassName={ styles.emblemCustomImage }
         />
     );
 };
