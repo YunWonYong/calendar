@@ -32,12 +32,13 @@ const checkAddedMaxMemberCount = (members: GroupMemberFormDataType[], targetMemb
 type GroupMembersFormProviderProps = { 
     children: ReactNode; 
     userPlanBenefit: PlanBenefitType;
-    formData?: GroupMemberServerData; 
+    formData?: GroupMemberServerData;
+    isCreatePage?: boolean;
 };
 
-const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children, formData, userPlanBenefit }) => {
+const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children, formData, userPlanBenefit, isCreatePage = false, }) => {
     const [state, dispatch] = useGroupFormReducer<GroupMembersFormState>(
-        getDefaultState(formData),
+        getDefaultState(formData, isCreatePage),
         reducer
     );
 

@@ -5,23 +5,27 @@ import { isNullOrUndefined } from "@/lib/validation/validation";
 import type { GroupChangeMembersType, GroupFormReducerType, GroupMemberFormDataType, GroupMembersFormData, GroupMembersFormState } from "@/domains/group/form";
 import type { GroupMemberManipulationType, GroupMemberServerData, GroupMemberType } from "@/domains/group/member";
 
-export const getDefaultState = (formData?: GroupMemberServerData) => {
+export const getDefaultState = (formData?: GroupMemberServerData, isCreatePage?: boolean) => {
     const oldFormData: Record<number, GroupMemberType> = {};
     const members: GroupMemberFormDataType[] = [];
 
     if (formData) {
         const leader = formData[GROUP_MEMBER_TYPE.LEADER];
         oldFormData[leader.userId] = leader;
-        members.push({ ...leader, manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.NONE, });
+        const manipulationType = isCreatePage
+            ?   GROUP_MEMBER_MANIPULATION_TYPES.NEW
+            :   GROUP_MEMBER_MANIPULATION_TYPES.NONE;
+
+        members.push({ ...leader, manipulationType });
         const subLeaders = formData[GROUP_MEMBER_TYPE.SUB_LEADER];
         subLeaders.forEach(subLeader => {
             oldFormData[subLeader.userId] = subLeader;
-            members.push({ ...subLeader, manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.NONE, });
+            members.push({ ...subLeader, manipulationType });
         });
         const normals = formData[GROUP_MEMBER_TYPE.NORMAL];
         normals.forEach(normal => {
             oldFormData[normal.userId] = normal;
-            members.push({ ...normal, manipulationType: GROUP_MEMBER_MANIPULATION_TYPES.NONE, });
+            members.push({ ...normal, manipulationType });
         });
     }
 
