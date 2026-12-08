@@ -10,12 +10,13 @@ export interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
     labelClassName?: string;
     containerClassName?: string;
     helperTextClassName?: string;
+    isHiddenHelperText?: boolean;
 };
 
 export const TextInput: FC<TextInputProps> = (props) => {
     const { 
         id, label, helperText, 
-        isError = false, required = false,
+        isError = false, required = false, isHiddenHelperText = false,
         labelClassName = "", containerClassName = "", helperTextClassName = "", className = "",
         ...restProps 
     } = props;
@@ -48,14 +49,17 @@ export const TextInput: FC<TextInputProps> = (props) => {
                 required={ required }
                 data-is-error={ isError }
             />
-            <span
-                className={ helperTextClass }
-                data-is-error={ isError }
-            >
-                {
-                    helperText
-                }
-            </span>
+            {
+                !isHiddenHelperText &&
+                    <span
+                        className={ helperTextClass }
+                        data-is-error={ isError }
+                    >
+                        {
+                            helperText
+                        }
+                    </span>
+            }
         </div>
     );
 };

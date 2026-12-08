@@ -116,6 +116,7 @@ const InputBox: FC<{ locale: LocaleType; isPreview?: boolean; required?: boolean
             isError={ isError }
             helperText={ helerText }
             className={ styles.input }
+            isHiddenHelperText={ isPreview }
         />
     );
 });
