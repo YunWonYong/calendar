@@ -6,6 +6,14 @@
     --border-color: var(--black-color);
     --text-color: var(--black-color);
 
+    --content-bg-color: #fff;
+    --content-border-color: #e5e7eb;
+    --content-box-shadow-color: rgba(0, 0, 0, 0.08);
+
+    --search-box-bg-color: #fff;
+    --search-box-border-color: #d1d5db;
+    --search-box-shadow-color: rgba(0, 0, 0, 0.2);
+
     --inverse-bg-color: var(--black-color);
     --inverse-border-color: var(--white-color);
     --inverse-text-color: var(--white-color);
@@ -40,6 +48,14 @@
     --bg-color-muted: #292929;
     --text-color-muted: #9ca3af;
     --border-color-muted: #484848;
+
+    --content-bg-color: #1c1c1c;
+    --content-border-color: #333;
+    --content-box-shadow-color: rgba(0, 0, 0, 0.25);
+
+    --search-box-bg-color: #292929;
+    --search-box-border-color: #484848;
+    --search-box-shadow-color: rgba(0, 0, 0, 0.5);
 
     --image-border-color: #333;
     --image-shadow-color: rgba(255, 255, 255, 0.12);

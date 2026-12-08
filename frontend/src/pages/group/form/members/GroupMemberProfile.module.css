@@ -20,18 +20,17 @@
 .nickname_wrap {
     display: flex;
     align-items: center;
-    color: var(--inverse-text-color);
 }
 
 .nickname {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--inverse-text-color);
+    color: var(--text-color);
 }
 
 .tag {
     padding-left: 2px;
     font-size: 0.6rem;
     font-weight: 400;
-    color: var(--inverse-text-color);
+    color: var(--text-color);
 }

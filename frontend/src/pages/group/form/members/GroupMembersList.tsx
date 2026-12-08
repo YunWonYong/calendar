@@ -214,13 +214,11 @@ const Section: FC<SectionProps> = memo(({ memberType, children }) => {
             data-member-type={ memberType }
         >
             <header>
-                <h2
-                    className={ styles.headText }
-                >
+                <h5>
                     { 
                         GROUP_MEMBER_TYPE_TEXT[locale][memberType]
                     }
-                </h2>
+                </h5>
             </header>
             {
                 children

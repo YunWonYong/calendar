@@ -72,14 +72,17 @@ const GroupMemberProfile: FC<{ profile: UserProfileType; metadata?: GroupMemberM
                         {
                             profile.nickname
                         }
-                        <span
-                            className={ styles.tag }
-                        >
-                            #
-                            {
-                                profile.tag
-                            }
-                        </span>
+                        {
+                            profile.tag &&
+                                <span
+                                    className={ styles.tag }
+                                >
+                                    #
+                                    {
+                                        profile.tag
+                                    }
+                                </span>
+                        }
                     </span>
                 </div>
                 <GroupMemberMetadataList 

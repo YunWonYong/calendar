@@ -11,13 +11,14 @@
     display: flex;
     justify-content: center;
     flex-direction: column;
-    gap: 2px;
+    box-sizing: border-box;
+    padding-top: 1rem;
 }
 
 .search_input_box {
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     gap: 5px;
 }
 
@@ -25,32 +26,20 @@
     width: 350px;
 }
 
-.search_input {
-    width: 100%;
-    box-sizing: border-box;
-    font-size: 1.5rem;
-}
-
-.search_input_error_box {
-    height: 1rem;
-    text-align: center;
-}
-
-.search_input_error {
-    font-size: 0.8rem;
-    color: var(--error-text-color);
-}
-
 .search_result_box_wrap {
     width: 75%;
     height: 220px;
     position: absolute;
-    top: 3rem;
-    background-color: var(--inverse-bg-color);
+    top: 3.8rem;
+    background-color: var(--search-box-bg-color);
     color: var(--text-color);
-    border: 1px solid var(--inverse-border-color);
+    border: 1px solid var(--search-box-border-color);
+    border-radius: 8px;
+    box-shadow: 
+        0 4px 8px var(--search-box-shadow-color)
+        0 12px 24px var(--search-box-shadow-color);
     box-sizing: border-box;
-    padding-left: 7px;
+    padding: 7px 0 7px 7px;
     z-index: 10;
 }
 
@@ -78,7 +67,7 @@
     padding: 0.1rem;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
 }
 
 .profile_wrap {
@@ -87,9 +76,9 @@
     justify-content: space-between;
     align-items: center;
     box-sizing: border-box;
-    border: 1px solid var(--inverse-border-color);
+    border: 1px solid var(--border-color);
     border-radius: 5px;
-    padding: 0.3rem;
+    padding: 0.4rem 0.8rem;
 }
 
 .profile {

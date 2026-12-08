@@ -161,13 +161,14 @@ const SearchInputBox: FC<SearchInputBoxProps> = memo(({ locale, info, handlers }
                     }}
                     onFocus={ handlers.onFocus }
                     containerClassName={ styles.searchContainer }
-                    className={ styles.searchInput }
                     value={ searchValue }
                     min={ searchValueMinLen }
                     minLength={ searchValueMinLen }
                     max={ searchValueMaxLen }
                     maxLength={ searchValueMaxLen }
                     autoComplete="off"
+                    isError={ errorMessage !== undefined }
+                    helperText={ errorMessage }
                 />
                 <Button
                     eventName="GROUP_MEMBERS_SEARCH"
@@ -176,21 +177,6 @@ const SearchInputBox: FC<SearchInputBoxProps> = memo(({ locale, info, handlers }
                 >
                     검색
                 </Button>
-            </div>
-            <div
-                className={ styles.searchInputErrorBox }
-            >
-                {
-                    errorMessage
-                        &&
-                            <span
-                                className={ styles.searchInputError }
-                            >
-                                {
-                                    errorMessage
-                                }
-                            </span>
-                }
             </div>
         </div>
     );
