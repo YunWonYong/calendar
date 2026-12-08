@@ -3,42 +3,53 @@ import { useEffect, useState } from "react";
 
 import Container from "@/components/Container";
 import GroupEmblem from "@/components/group/GroupEmblem";
-import { GROUP_EMBLEM_TYPE, GROUP_FORM_MODE } from "@/domains/group/form";
+import { GROUP_EMBLEM_TYPE, GROUP_FORM_MODE, GROUP_FORM_TITLE } from "@/domains/group/form";
 import useGroupCreateForm from "@/hooks/group/create/UseGroupCreateForm";
+import useLocale from "@/hooks/locale/useLocale";
 
 import { GroupBasicInputBox } from "../../form/basic/GroupBasicInputForm";
 import { GroupBasicPlanIdRadioButtonForm, GroupBasicVisibilityRadioButtonForm } from "../../form/basic/GroupBasicRadioForm";
 
-import type { GroupCreateBasicFormData, GroupCreateEmblemFormData } from "@/domains/group/create";
-
 import styles from "./GroupPreviewForm.module.css";
 
+import type { GroupCreateBasicFormData, GroupCreateEmblemFormData } from "@/domains/group/create";
+
+type GroupPreviewFormProps<T> = {
+    formData: T;
+    title: string;
+};
+
 const GroupPreviewForm = () => {
+    const { locale } = useLocale();
+    const { BASIC, EMBLEM } = GROUP_FORM_TITLE[locale];
     const { formData } = useGroupCreateForm();
     return (
         <Container
             className={ styles.wrap }
         >
             <GroupBasicPreviewForm 
+                title={ BASIC }
                 formData={ formData.BASIC }
             />
             <GroupEmblemPreviewForm 
+                title={ EMBLEM }
                 formData={ formData.EMBLEM }
-                groupName={ formData.BASIC.fullName.value }
             />
         </Container>
     );
 };
 
-const GroupBasicPreviewForm: FC<{ formData: GroupCreateBasicFormData; }> = ({ formData }) => {
+const GroupBasicPreviewForm: FC<GroupPreviewFormProps<GroupCreateBasicFormData>> = ({ formData, title }) => {
     return (
         <section>
             <header
                 className={ styles.header }
             >
-                <h3>
-                    기본 정보
-                </h3>
+                <h2>
+                    {
+                        title
+                    }
+                </h2>
             </header>
             <article
                 className={ styles.article }
@@ -72,16 +83,18 @@ const GroupBasicPreviewForm: FC<{ formData: GroupCreateBasicFormData; }> = ({ fo
     );
 };
 
-const GroupEmblemPreviewForm: FC<{ formData: GroupCreateEmblemFormData; groupName: string; }> = ({ groupName, formData }) => {
+const GroupEmblemPreviewForm: FC<GroupPreviewFormProps<GroupCreateEmblemFormData>> = ({ formData, title }) => {
     return (
         <section
         >
             <header
                 className={ styles.header }
             >
-                <h3>
-                    엠블럼 정보
-                </h3>
+                <h2>
+                    {
+                        title
+                    }
+                </h2>
             </header>
             <article
                 className={ styles.article }
@@ -99,7 +112,6 @@ const GroupEmblemPreviewForm: FC<{ formData: GroupCreateEmblemFormData; groupNam
                                 />
                             :   <GroupCustomEmblemPreviewForm 
                                     file={ formData.file }
-                                    groupName={ groupName }
                                 />
                     }
                 </div>
@@ -108,11 +120,12 @@ const GroupEmblemPreviewForm: FC<{ formData: GroupCreateEmblemFormData; groupNam
     );
 };
 
-const GroupCustomEmblemPreviewForm = ({ file, groupName }: { file: File; groupName: string; }) => {
+const GroupCustomEmblemPreviewForm = ({ file }: { file: File; }) => {
     const [url, setUrl] = useState<string>("");
     useEffect(() => {
         const url = URL.createObjectURL(file);
         setUrl(url);
+
         return () => {
             URL.revokeObjectURL(url);
             setUrl("");
@@ -122,7 +135,7 @@ const GroupCustomEmblemPreviewForm = ({ file, groupName }: { file: File; groupNa
         <GroupEmblem 
             type={ GROUP_EMBLEM_TYPE.CUSTOM }
             url={ url }
-            alt={ `${groupName} preview emblem image` }
+            alt="preview emblem image"
             containerClassName={ styles.emblemImageContainer }
             imageClassName={ styles.emblemCustomImage }
         />
