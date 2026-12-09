@@ -25,11 +25,11 @@ type GroupPreviewFormProps<T> = {
 const GroupPreviewForm = () => {
     const { locale } = useLocale();
     const { BASIC, EMBLEM, MEMBERS } = GROUP_FORM_TITLE[locale];
-    const { formData } = useGroupCreateForm();
-    console.log(formData);
+    const { formData, setHasReachedLastArticle } = useGroupCreateForm();
     return (
         <Container
             className={ styles.wrap }
+            onReachEnd={ setHasReachedLastArticle }
         >
             <GroupBasicPreviewForm 
                 title={ BASIC }

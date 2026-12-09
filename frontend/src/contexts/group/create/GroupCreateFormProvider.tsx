@@ -144,6 +144,7 @@ const setMembersBodyData = (body: FormData, formData: GroupCreateMembersFormData
 };
 
 const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
+    const [isValidPreview, setIsValidPreview] = useState<boolean>(false);
     const basicFormCtx = useGroupBasicForm();
     const emblemFormCtx = useGroupEmblemForm();
     const membersFormCtx = useGroupMembersForm();
@@ -175,11 +176,12 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
             case GroupCreateFlowStepByFormType.REVIEW:
                 return basicFormCtx.isValidFormData() 
                     && emblemFormCtx.isValidFormData() 
-                    && membersFormCtx.isValidFormData();
+                    && membersFormCtx.isValidFormData()
+                    && isValidPreview;
             default:
                 throw new Error("NOT SUPPORTED STEP.");
         }
-    }, [current, basicFormCtx, emblemFormCtx, membersFormCtx]);
+    }, [current, basicFormCtx, emblemFormCtx, membersFormCtx, isValidPreview]);
 
     const submitFormData = useMemo(() => {
         const body = new FormData();
@@ -214,8 +216,12 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
 
     }, [current, isValidFormData, isFetch, call]);
 
+    const setHasReachedLastArticle = () => {
+        setIsValidPreview(true);
+    };
+
     const value = useMemo(() => {
-        return { FormComponent, formData, submit, isValidFormData };
+        return { FormComponent, formData, submit, isValidFormData, setHasReachedLastArticle, };
     }, [FormComponent, formData, submit, isValidFormData]);
     return (
         <GroupCreateFormContext.Provider

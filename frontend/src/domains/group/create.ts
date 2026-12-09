@@ -138,6 +138,7 @@ export type GroupCreateFormContextType = {
     formData: GroupCreateFormData;
     submit: () => Promise<void>;
     isValidFormData: boolean;
+    setHasReachedLastArticle: () => void;
 };
 
 export const GROUP_CREATE_STEP_BUTTON_TITLE = {
