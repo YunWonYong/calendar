@@ -1,6 +1,7 @@
 import type { FC } from "react";
 
 import Button from "@/components/Button";
+import ServerErrorMessageBox from "@/components/error/ServerErrorMessageBox";
 import { ModalCloseButton } from "@/components/modal/Modal";
 import { BUTTON_COLOR, BUTTON_SIZE } from "@/domains/button/buttonType";
 import { SERVER_ERROR_CODE } from "@/server/error";
@@ -17,6 +18,9 @@ const GroupCreateErrorModalContent: FC<ModalContentPropsType<ErrorCodeData>> = (
         <div
             className={ styles.wrap }
         >
+            <ServerErrorMessageBox 
+                errorCode={ errorCode }
+            />
             <footer
                 className={ styles.footer }
             >
