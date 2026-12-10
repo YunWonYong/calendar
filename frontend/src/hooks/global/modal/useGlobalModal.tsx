@@ -23,9 +23,8 @@ const useGlobalModal = () => {
                     useCloseButton={ opts && opts.useCloseButton }
                 >
                     <Content
-                        props={ props }
-                    >
-                    </Content>
+                        content={ props }
+                    />
                 </Modal>
             ),
             {
@@ -33,7 +32,7 @@ const useGlobalModal = () => {
                 onClick: opts && opts.onClick
             },
         );
-    }, [openGlobalOverlay, isOpenGlobalOverlay, updateGlobalOverlay]);
+    }, [openGlobalOverlay, isOpenGlobalOverlay, updateGlobalOverlay, closeGlobalOverlay]);
 
     const value = useMemo(() => {
         return {

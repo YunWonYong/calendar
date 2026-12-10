@@ -7,7 +7,7 @@ export type ModalOptions = {
 } & OpenGlobalOverlayOptions;
 
 export type ModalContentPropsType<T> = {
-    props: T;
+    content: T;
 };
 
 export type ModalContentType<T> = ComponentType<ModalContentPropsType<T>>;

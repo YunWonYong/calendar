@@ -198,9 +198,6 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
         },
         errorMotionType: ERROR_MOTION_TYPE.MODAL,
         Content: GroupCreateErrorModalContent,
-        options: {
-            useCloseButton: true,
-        },
     });
     
     const submit = useCallback(async () => {
