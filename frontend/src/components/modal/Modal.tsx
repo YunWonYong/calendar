@@ -1,15 +1,16 @@
-import type { ReactNode } from "react";
+import { type FC, type ReactNode, useMemo } from "react";
 
-import { BUTTON_COLOR, BUTTON_SIZE } from "@/domains/button/buttonType";
+import { BUTTON_SIZE } from "@/domains/button/buttonType";
 import useGlobalOverlay from "@/hooks/global/overlay/useGlobalOverlay";
 
-import Button from "../Button";
+import { CloseButton } from "../Button";
 import Container from "../Container";
 
 import styles from "./Modal.module.css";
 
+import type { ButtonSize } from "@/domains/button/buttonType";
+
 const Modal = ({ children, useCloseButton }: { children: ReactNode; useCloseButton?: boolean; }) => {
-    const { closeGlobalOverlay } = useGlobalOverlay();
     return (
         <div
             className={ styles.modalWrap }
@@ -21,17 +22,37 @@ const Modal = ({ children, useCloseButton }: { children: ReactNode; useCloseButt
             </Container>
             {
                 useCloseButton &&
-                    <footer>
-                        <Button 
-                            title="close"
-                            eventName="MODAL_CLOSE"
-                            onClick={ closeGlobalOverlay }
+                    <footer
+                        className={ styles.footer }
+                    >
+                        <ModalCloseButton 
                             size={ BUTTON_SIZE.SMALL }
-                            color={ BUTTON_COLOR.BLUE }
                         />
                     </footer>
             }
         </div>
+    );
+};
+
+
+export const ModalCloseButton: FC<{ eventName?: string; size?: ButtonSize; isBarButtonType?: boolean; }> = ({ eventName, size, isBarButtonType }) => {
+    const { closeGlobalOverlay } = useGlobalOverlay();
+    const closeButtonEventName = useMemo(() => {
+        const en = "MODAL_CLOSE";
+
+        if (eventName) {
+            return `${eventName}_${en}`;
+        }
+
+        return en;
+    }, [eventName]);
+    return (
+        <CloseButton 
+            eventName={ closeButtonEventName }
+            onClick={ closeGlobalOverlay }
+            size={ size }
+            isBarButtonType={ isBarButtonType }
+        />
     );
 };
 
