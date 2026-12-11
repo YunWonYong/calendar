@@ -1,9 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 
+import { consoleLogger } from "@/analytics/logger/console";
 import { ERROR_MOTION_TYPE, isErrorCodeData } from "@/domains/server/useServerAPIType";
 import { getAbortController } from "@/lib/fetch";
 import { isNullOrUndefined } from "@/lib/validation/validation";
 
+import useGlobalAlertDialog from "../dialog/alert/UseGlobalAlertDialog";
 import useGlobalLoading from "../global/loading/useGlobalLoading";
 import useGlobalModal from "../global/modal/useGlobalModal";
 
@@ -14,13 +16,14 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
     const fetchRef = useRef<boolean>(false);
     const { createLoading, destroyLoading } = useGlobalLoading();
     const { openModal } = useGlobalModal();
+    const { openAlert } = useGlobalAlertDialog();
     const call = useCallback<() => Promise<ServerApiResult<R>>>(async () => {
         if (fetchRef.current === true) {
             return {
                 isSuccess: false,
                 isDuplicated: true,
                 isError: false,
-                isModalOpen: false,
+                isDialogOpen: false,
                 data: null,
             };
         }
@@ -35,7 +38,7 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
             createLoading(params.loadingOption.Content);
         }
 
-        let isModalOpen = false;
+        let isDialogOpen = false;
 
         let timeoutId: ReturnType<typeof setTimeout> | undefined = undefined;
 
@@ -50,14 +53,21 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
             if (isErrorCodeData(data)) {
                 if (errorMotionType === ERROR_MOTION_TYPE.MODAL) {
                     openModal(params.Content, data, params.options);
-                    isModalOpen = true;
+                    isDialogOpen = true;
+                }
+
+
+                if (errorMotionType === ERROR_MOTION_TYPE.ALERT) {
+                    consoleLogger.debug("useServerAPI Alert Options: ", params.options);
+                    openAlert(params.Content, data, params.alertType, params.options);
+                    isDialogOpen = true;
                 }
 
                 return {
                     isSuccess: false,
                     isDuplicated: false,
                     isError: true,
-                    isModalOpen,
+                    isDialogOpen,
                     data,
                 };
             }
@@ -65,14 +75,14 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
             return {
                 isSuccess: true,
                 isError: false,
-                isModalOpen,
+                isDialogOpen,
                 data,
             };
         } finally {
             setIsFetch(() => false);
             fetchRef.current = false;
 
-            if (isLoading && !isModalOpen) {
+            if (isLoading && !isDialogOpen) {
                 destroyLoading();
             }
 
