@@ -8,13 +8,9 @@ const Overlay: FC<{ children: ReactNode; onClick?: () => void; }> = ({ children,
             className={ styles.overlay }
             onClick={ onClick }
         >
-            <div
-                className={ styles.contentWrap }
-            >
-                {
-                    children
-                }
-            </div>
+            {
+                children
+            }
         </div>
     );
 };
