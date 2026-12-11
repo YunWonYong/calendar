@@ -1,16 +1,16 @@
 import { useCallback, useMemo } from "react";
 
-import Modal from "@/components/modal/Modal";
+import ModalDialog from "@/components/dialog/modal/ModalDialog";
 
-import useGlobalOverlay from "../overlay/useGlobalOverlay";
+import useGlobalOverlay from "../../global/overlay/useGlobalOverlay";
 
-import type { ModalContentType } from "@/domains/global/modal/globalModalType";
+import type { ModalDialogContentType } from "@/domains/dialog/modal/modalDialog";
 import type { OpenGlobalOverlayOptions } from "@/domains/global/overlay/globalOverlayType";
 
-const useGlobalModal = () => {
+const useGlobalModalDialog = () => {
     const { openGlobalOverlay, updateGlobalOverlay, closeGlobalOverlay, isOpenGlobalOverlay } = useGlobalOverlay();
 
-    const openModal = useCallback(<T, >(Content: ModalContentType<T>, props: T, opts?: { useCloseButton?: boolean; } & OpenGlobalOverlayOptions) => {
+    const openModal = useCallback(<T, >(Content: ModalDialogContentType<T>, props: T, opts?: { useCloseButton?: boolean; } & OpenGlobalOverlayOptions) => {
         let fn = openGlobalOverlay;
 
         if (isOpenGlobalOverlay) {
@@ -19,13 +19,13 @@ const useGlobalModal = () => {
 
         fn(
             () => (
-                <Modal
+                <ModalDialog
                     useCloseButton={ opts && opts.useCloseButton }
                 >
                     <Content
                         content={ props }
                     />
-                </Modal>
+                </ModalDialog>
             ),
             {
                 isOverlayClickClose: opts && opts.isOverlayClickClose,
@@ -44,4 +44,4 @@ const useGlobalModal = () => {
     return value;
 };
 
-export default useGlobalModal;
+export default useGlobalModalDialog;

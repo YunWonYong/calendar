@@ -3,14 +3,14 @@ import { type FC, type ReactNode, useMemo } from "react";
 import { BUTTON_SIZE } from "@/domains/button/buttonType";
 import useGlobalOverlay from "@/hooks/global/overlay/useGlobalOverlay";
 
-import { CloseButton } from "../Button";
-import Container from "../Container";
+import { CloseButton } from "../../Button";
+import Container from "../../Container";
 
-import styles from "./Modal.module.css";
+import styles from "./ModalDialog.module.css";
 
 import type { ButtonSize } from "@/domains/button/buttonType";
 
-const Modal = ({ children, useCloseButton }: { children: ReactNode; useCloseButton?: boolean; }) => {
+const ModalDialog = ({ children, useCloseButton }: { children: ReactNode; useCloseButton?: boolean; }) => {
     return (
         <div
             className={ styles.modalWrap }
@@ -56,4 +56,4 @@ export const ModalCloseButton: FC<{ eventName?: string; size?: ButtonSize; isBar
     );
 };
 
-export default Modal;
+export default ModalDialog;

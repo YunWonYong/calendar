@@ -1,18 +1,18 @@
 import type { FC } from "react";
 
 import Button from "@/components/Button";
+import { ModalCloseButton } from "@/components/dialog/modal/ModalDialog";
 import ServerErrorMessageBox from "@/components/error/ServerErrorMessageBox";
-import { ModalCloseButton } from "@/components/modal/Modal";
 import { BUTTON_COLOR, BUTTON_SIZE } from "@/domains/button/buttonType";
 import { SERVER_ERROR_CODE } from "@/server/error";
 
 import styles from "./GroupCreateErrorModalContent.module.css";
 
+import type { ModalDialogContentPropsType } from "@/domains/dialog/modal/modalDialog";
 import type { ErrorCodeData } from "@/domains/fetch/fetchType";
-import type { ModalContentPropsType } from "@/domains/global/modal/globalModalType";
 
 
-const GroupCreateErrorModalContent: FC<ModalContentPropsType<ErrorCodeData>> = (props) => {
+const GroupCreateErrorModalContent: FC<ModalDialogContentPropsType<ErrorCodeData>> = (props) => {
     const { errorCode } = props.content;
     return (
         <div

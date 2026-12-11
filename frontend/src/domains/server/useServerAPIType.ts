@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 import type { AlertDialogContentType, AlertDialogType, OpenAlertFunctionOptions } from "../dialog/alert/alertDialog";
+import type { ModalDialogContentType, ModalDialogOptions } from "../dialog/modal/modalDialog";
 import type { ErrorCodeData } from "../fetch/fetchType";
-import type { ModalContentType, ModalOptions } from "../global/modal/globalModalType";
 
 import type { ServerApiClientOptions } from "./serverType";
 
@@ -15,8 +15,8 @@ export const ERROR_MOTION_TYPE = {
 type ErrorMotionData = 
     {
         errorMotionType: typeof ERROR_MOTION_TYPE.MODAL;
-        Content: ModalContentType<ErrorCodeData>; 
-        options?: ModalOptions;
+        Content: ModalDialogContentType<ErrorCodeData>; 
+        options?: ModalDialogOptions;
     } |
     {
         errorMotionType: typeof ERROR_MOTION_TYPE.CUSTOM;

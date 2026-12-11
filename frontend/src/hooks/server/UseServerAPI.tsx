@@ -6,8 +6,8 @@ import { getAbortController } from "@/lib/fetch";
 import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import useGlobalAlertDialog from "../dialog/alert/UseGlobalAlertDialog";
+import useGlobalModalDialog from "../dialog/modal/UseGlobalModalDialog";
 import useGlobalLoading from "../global/loading/useGlobalLoading";
-import useGlobalModal from "../global/modal/useGlobalModal";
 
 import type { ServerApiResult, UseServerApiParamType } from "@/domains/server/useServerAPIType";
 
@@ -15,7 +15,7 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
     const [isFetch, setIsFetch] = useState<boolean>(false);
     const fetchRef = useRef<boolean>(false);
     const { createLoading, destroyLoading } = useGlobalLoading();
-    const { openModal } = useGlobalModal();
+    const { openModal } = useGlobalModalDialog();
     const { openAlert } = useGlobalAlertDialog();
     const call = useCallback<() => Promise<ServerApiResult<R>>>(async () => {
         if (fetchRef.current === true) {
