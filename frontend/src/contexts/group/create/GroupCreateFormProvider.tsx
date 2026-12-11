@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { getGroupEmblemId } from "@/components/group/GroupEmblem";
+import { ALERT_DIALOG_TYPE } from "@/domains/dialog/alert/alertDialog";
 import { DEFAULT_GROUP_CREATE_FORM_DATA, GroupCreateFlowStepByFormType } from "@/domains/group/create";
 import { CHANGE_NAME_TYPE, GROUP_EMBLEM_TYPE, GROUP_FORM_TYPE, SELECT_PLAN_ID_TYPE } from "@/domains/group/form";
 import { GROUP_MEMBER_MANIPULATION_TYPES } from "@/domains/group/member";
@@ -11,7 +12,7 @@ import useGroupBasicForm from "@/hooks/group/form/basic/UseGroupBasicForm";
 import useGroupEmblemForm from "@/hooks/group/form/emblem/UseGroupEmblemForm";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
 import useServerApi from "@/hooks/server/UseServerAPI";
-import GroupCreateErrorModalContent from "@/pages/group/create/components/GroupCreateErrorModalContent";
+import GroupCreateErrorAlertDialogContent from "@/pages/group/create/components/GroupCreateErrorAlertDialogContent";
 import GroupPreviewForm from "@/pages/group/create/components/GroupPreviewForm";
 import GroupBasicForm from "@/pages/group/form/basic/GroupBasicForm";
 import GroupEmblemForm from "@/pages/group/form/emblem/GroupEmblemForm";
@@ -196,8 +197,12 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
         api: async () => {
             return await createGroup(submitFormData);
         },
-        errorMotionType: ERROR_MOTION_TYPE.MODAL,
-        Content: GroupCreateErrorModalContent,
+        errorMotionType: ERROR_MOTION_TYPE.ALERT,
+        Content: GroupCreateErrorAlertDialogContent,
+        alertType: ALERT_DIALOG_TYPE.WARNING,
+        options: {
+            useCloseButton: true
+        },
     });
     
     const submit = useCallback(async () => {
