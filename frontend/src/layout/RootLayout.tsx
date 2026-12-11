@@ -6,13 +6,13 @@ import PlanProvider from "@/contexts/plan/PlanProvider";
 
 const RootLayout = () => {
     return (
-        <GlobalOverlayProvider>
-            <LocaleProvider>
+        <LocaleProvider>
+            <GlobalOverlayProvider>
                 <PlanProvider>
                     <Outlet />
                 </PlanProvider>
-            </LocaleProvider>
-        </GlobalOverlayProvider>
+            </GlobalOverlayProvider>
+        </LocaleProvider>
     );
 };
 
