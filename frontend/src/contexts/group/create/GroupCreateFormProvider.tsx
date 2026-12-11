@@ -7,11 +7,13 @@ import { DEFAULT_GROUP_CREATE_FORM_DATA, GroupCreateFlowStepByFormType } from "@
 import { CHANGE_NAME_TYPE, GROUP_EMBLEM_TYPE, GROUP_FORM_TYPE, SELECT_PLAN_ID_TYPE } from "@/domains/group/form";
 import { GROUP_MEMBER_MANIPULATION_TYPES } from "@/domains/group/member";
 import { ERROR_MOTION_TYPE } from "@/domains/server/useServerAPIType";
+import useGlobalAlertDialog from "@/hooks/dialog/alert/UseGlobalAlertDialog";
 import useGroupCreateFlow from "@/hooks/group/create/UseGroupCreateFlow";
 import useGroupBasicForm from "@/hooks/group/form/basic/UseGroupBasicForm";
 import useGroupEmblemForm from "@/hooks/group/form/emblem/UseGroupEmblemForm";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
 import useServerApi from "@/hooks/server/UseServerAPI";
+import GroupCreateConfirmAlertDialogContent from "@/pages/group/create/components/GroupCreateConfirmAlertDialogContent";
 import GroupCreateErrorAlertDialogContent from "@/pages/group/create/components/GroupCreateErrorAlertDialogContent";
 import GroupPreviewForm from "@/pages/group/create/components/GroupPreviewForm";
 import GroupBasicForm from "@/pages/group/form/basic/GroupBasicForm";
@@ -145,6 +147,7 @@ const setMembersBodyData = (body: FormData, formData: GroupCreateMembersFormData
 };
 
 const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
+    const { openAlert, closeAlert } = useGlobalAlertDialog();
     const [isValidPreview, setIsValidPreview] = useState<boolean>(false);
     const basicFormCtx = useGroupBasicForm();
     const emblemFormCtx = useGroupEmblemForm();
@@ -199,13 +202,38 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
         },
         errorMotionType: ERROR_MOTION_TYPE.ALERT,
         Content: GroupCreateErrorAlertDialogContent,
-        alertType: ALERT_DIALOG_TYPE.WARNING,
-        options: {
-            useCloseButton: true
+        params: {
+            props: {
+                type: ALERT_DIALOG_TYPE.WARNING,
+                useDefaultButtonSet: true,
+            }
+        },
+        loadingOption: {
+            isLoading: true,
+            Content: <div>Loading...</div>
         },
     });
     
-    const submit = useCallback(async () => {
+    
+    const confirm = useCallback(async (isConfirmed: boolean) => {
+        if (current !== GroupCreateFlowStepByFormType.REVIEW || !isValidFormData) {
+            return;
+        }
+
+        if (isFetch) {
+            return;
+        }
+
+        if (!isConfirmed) {
+            closeAlert();
+            return;
+        }
+
+        await call();
+
+    }, [current, isValidFormData, isFetch, call, closeAlert]);
+
+    const submit = async () => {
         if (isFetch) {
             return;
         }
@@ -214,17 +242,27 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
             return;
         }
 
-        await call();
+        openAlert(
+            GroupCreateConfirmAlertDialogContent,
+            undefined,
+            {
+                props: {
+                    type: ALERT_DIALOG_TYPE.CONFIRM,
+                    useDefaultButtonSet: true,
+                    confirmFn: () => confirm(true),
+                },
+            },
+        );
 
-    }, [current, isValidFormData, isFetch, call]);
+    };
 
     const setHasReachedLastArticle = () => {
         setIsValidPreview(true);
     };
 
     const value = useMemo(() => {
-        return { FormComponent, formData, submit, isValidFormData, setHasReachedLastArticle, };
-    }, [FormComponent, formData, submit, isValidFormData]);
+        return { FormComponent, formData, submit, isValidFormData, setHasReachedLastArticle, confirm, };
+    }, [FormComponent, formData, submit, isValidFormData, confirm]);
     return (
         <GroupCreateFormContext.Provider
             value={ value }

@@ -58,8 +58,8 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
 
 
                 if (errorMotionType === ERROR_MOTION_TYPE.ALERT) {
-                    consoleLogger.debug("useServerAPI Alert Options: ", params.options);
-                    openAlert(params.Content, data, params.alertType, params.options);
+                    consoleLogger.debug("useServerAPI Alert params: ", params.params);
+                    openAlert(params.Content, data, params.params);
                     isDialogOpen = true;
                 }
 
@@ -90,7 +90,7 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
                 clearTimeout(timeoutId);
             }
         }
-    }, [params, createLoading, destroyLoading, openModal]);
+    }, [params, createLoading, destroyLoading, openModal, openAlert]);
     return {
         isFetch,
         call

@@ -2,6 +2,7 @@ import type { ComponentType, FC, ReactNode } from "react";
 import { useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { consoleLogger } from "@/analytics/logger/console";
 import Overlay from "@/components/overlay/Overlay";
 
 import GlobalOverlayContext from "./GlobalOverlayContext";
@@ -75,6 +76,7 @@ const GlobalOverlayProvider: FC<{ children: ReactNode; }> = ({ children }) => {
         };
     }, [closeGlobalOverlay, openGlobalOverlay, updateGlobalOverlay, overlay]);
 
+    consoleLogger.debug("GlobalOverlayProvider value: ", value);
     return (
         <GlobalOverlayContext.Provider
             value={ value }

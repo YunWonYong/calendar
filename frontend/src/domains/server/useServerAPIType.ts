@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { AlertDialogContentType, AlertDialogType, OpenAlertFunctionOptions } from "../dialog/alert/alertDialog";
+import type { AlertDialogContentType, OpenAlertParams } from "../dialog/alert/alertDialog";
 import type { ModalDialogContentType, ModalDialogOptions } from "../dialog/modal/modalDialog";
 import type { ErrorCodeData } from "../fetch/fetchType";
 
@@ -23,9 +23,8 @@ type ErrorMotionData =
     }|
     {
         errorMotionType: typeof ERROR_MOTION_TYPE.ALERT;
-        alertType: AlertDialogType;
         Content: AlertDialogContentType<ErrorCodeData>; 
-        options?: OpenAlertFunctionOptions;
+        params: OpenAlertParams;
     };
 
 type UseServerApiLoadingOption = 

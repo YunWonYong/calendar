@@ -8,16 +8,10 @@ import type { ModalDialogContentType } from "@/domains/dialog/modal/modalDialog"
 import type { OpenGlobalOverlayOptions } from "@/domains/global/overlay/globalOverlayType";
 
 const useGlobalModalDialog = () => {
-    const { openGlobalOverlay, updateGlobalOverlay, closeGlobalOverlay, isOpenGlobalOverlay } = useGlobalOverlay();
+    const { updateGlobalOverlay, closeGlobalOverlay } = useGlobalOverlay();
 
     const openModal = useCallback(<T, >(Content: ModalDialogContentType<T>, props: T, opts?: { useCloseButton?: boolean; } & OpenGlobalOverlayOptions) => {
-        let fn = openGlobalOverlay;
-
-        if (isOpenGlobalOverlay) {
-            fn = updateGlobalOverlay;
-        }
-
-        fn(
+        updateGlobalOverlay(
             () => (
                 <ModalDialog
                     useCloseButton={ opts && opts.useCloseButton }
@@ -32,7 +26,7 @@ const useGlobalModalDialog = () => {
                 onClick: opts && opts.onClick
             },
         );
-    }, [openGlobalOverlay, isOpenGlobalOverlay, updateGlobalOverlay, closeGlobalOverlay]);
+    }, [closeGlobalOverlay]);
 
     const value = useMemo(() => {
         return {

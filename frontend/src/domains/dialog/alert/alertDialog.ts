@@ -15,15 +15,36 @@ export type UserGlobalAlertDialogParams = {
     type: AlertDialogType;
 };
 
-export type AlertDialogProps<T> = {
+export type AlertDialogContentProps<T> = {
     data: T;
 };
 
-export type AlertDialogContentType<T> = ComponentType<AlertDialogProps<T>>;
+export type AlertDialogContentType<T> = ComponentType<AlertDialogContentProps<T>>;
 
-export type OpenAlertFunctionOptions = {
-    useCloseButton?: boolean;
-} & OpenGlobalOverlayOptions;
+export type ConfirmAlertDialogButtonSetProps = {
+    type: typeof ALERT_DIALOG_TYPE.CONFIRM;
+    useDefaultButtonSet: true;
+    cancelFn?: () => (Promise<void> | void);
+    confirmFn: () => (Promise<void> | void);
+};
+
+export type AlertDialogButtonSetProps = {
+    type: Exclude<AlertDialogType, typeof ALERT_DIALOG_TYPE.CONFIRM>;
+    useDefaultButtonSet: true;
+};
+
+export type AlertDialogProps = (
+    {
+        type: AlertDialogType;
+        useDefaultButtonSet: false;
+        Footer?: ComponentType;
+    }
+) | AlertDialogButtonSetProps | ConfirmAlertDialogButtonSetProps;
+
+export type OpenAlertParams = {
+    props: AlertDialogProps;
+    overlayOptions?: OpenGlobalOverlayOptions;
+};
 
 export type OpenAlertFunction = 
-    <T, > (Content: AlertDialogContentType<T>, data: T, type: AlertDialogType, options?: OpenAlertFunctionOptions) => void;
+    <T, > (Content: AlertDialogContentType<T>, data: T, params: OpenAlertParams) => void;
