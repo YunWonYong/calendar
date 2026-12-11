@@ -1,21 +1,16 @@
-import type { ReactNode} from "react";
 import { useCallback, useMemo } from "react";
+
+import Loading from "@/components/loading/Loading";
 
 import useGlobalOverlay from "../overlay/useGlobalOverlay";
 
 const useGlobalLoading = () => {
-    const { openGlobalOverlay, updateGlobalOverlay, closeGlobalOverlay, isOpenGlobalOverlay } = useGlobalOverlay();
-    const createLoading = useCallback((Content: ReactNode) => {
-        let fn = openGlobalOverlay;
-
-        if (isOpenGlobalOverlay) {
-            fn = updateGlobalOverlay;
-        }
-
-        fn(
-            () => Content,
+    const { updateGlobalOverlay, closeGlobalOverlay } = useGlobalOverlay();
+    const createLoading = useCallback(() => {
+        updateGlobalOverlay(
+            () => <Loading />,
         );
-    }, [openGlobalOverlay, updateGlobalOverlay, isOpenGlobalOverlay]);
+    }, [updateGlobalOverlay]);
 
     const destroyLoading = useCallback(() => {
         closeGlobalOverlay();

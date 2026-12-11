@@ -7,7 +7,7 @@ import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import useGlobalAlertDialog from "../dialog/alert/UseGlobalAlertDialog";
 import useGlobalModalDialog from "../dialog/modal/UseGlobalModalDialog";
-import useGlobalLoading from "../global/loading/useGlobalLoading";
+import useGlobalLoading from "../global/loading/UseGlobalLoading";
 
 import type { ServerApiResult, UseServerApiParamType } from "@/domains/server/useServerAPIType";
 
@@ -35,7 +35,12 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
 
         if (params.loadingOption && params.loadingOption.isLoading) {
             isLoading = true;
-            createLoading(params.loadingOption.Content);
+            createLoading();
+
+            if (params.loadingOption.delayMs) {
+                const { delayMs } = params.loadingOption;
+                await (new Promise(resolve => { setTimeout(() => { resolve(""); }, delayMs) }));
+            }
         }
 
         let isDialogOpen = false;

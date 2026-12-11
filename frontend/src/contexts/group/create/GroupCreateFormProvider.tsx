@@ -210,7 +210,7 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
         },
         loadingOption: {
             isLoading: true,
-            Content: <div>Loading...</div>
+            // delayMs: 20000,
         },
     });
     

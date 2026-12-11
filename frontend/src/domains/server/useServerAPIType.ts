@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 
 import type { AlertDialogContentType, OpenAlertParams } from "../dialog/alert/alertDialog";
 import type { ModalDialogContentType, ModalDialogOptions } from "../dialog/modal/modalDialog";
@@ -30,7 +29,7 @@ type ErrorMotionData =
 type UseServerApiLoadingOption = 
     {
         isLoading: true;
-        Content: ReactNode;
+        delayMs?: number;
     } |
     {
         isLoading: false;
