@@ -216,3 +216,11 @@ export const GROUP_CREATE_STEP_BUTTON_TITLE = {
         [GROUP_CREATE_STEP_BUTTON_TYPE.SUBMIT]: "グループ作成",
     },
 } as const;
+
+
+export const GROUP_CREATE_CONFIRM_TEXT: Record<LocaleType, string> = {
+    [LOCALE.KR]: "그룹을 생성하시겠습니까?",
+    [LOCALE.EN]: "Would you like to create the group?",
+    [LOCALE.ZH]: "确定要创建群组吗？",
+    [LOCALE.JP]: "グループを作成しますか？",
+};
