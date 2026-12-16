@@ -1,8 +1,13 @@
+import type { FC} from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+
 import { trackClickAndPreventDefault } from "@/analytics/button";
 import { THEME_TYPES } from "@/domains/theme/themeTypes";
 import useTheme from "@/hooks/theme/UseTheme";
-import { FC, memo, useEffect, useMemo, useRef, useState } from "react";
+
 import Container from "../Container";
+
+import styles from "./SelectBox.module.css";
 
 type SelectBoxOptionValue = number | string;
 
@@ -18,14 +23,13 @@ export type SelectBoxProps = {
     options: SelectBoxOption[];
     onSelect: (_: SelectBoxOptionValue) => void;
     disabled?: boolean;
+    readonly?: boolean;
     wrapClassName?: string;
-    containerClassName?: string;
-    optionClassName?: string;
 };
 
 const SelectBox = memo((props: SelectBoxProps) => {
     const { id, onSelect, eventSource } = props;
-    const { disabled = false, containerClassName = "", optionClassName = "", wrapClassName = "" } = props;
+    const { disabled = false, readonly = false, wrapClassName = "" } = props;
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const wrapRef = useRef<HTMLDivElement>(null);
     const { selectedValueLabel, selectableValues } = useMemo(() => {
@@ -33,8 +37,10 @@ const SelectBox = memo((props: SelectBoxProps) => {
         let selectedValueLabel: string = "";
         let i = 0;
         const len = props.options.length;
+
         while (i < len) {
             const option = props.options[i++];
+
             if (option.value === props.value)  {
                 selectedValueLabel = option.label;
                 continue;
@@ -42,6 +48,7 @@ const SelectBox = memo((props: SelectBoxProps) => {
 
             selectableValues.push(option);
         }
+
         return {
             selectedValueLabel,
             selectableValues
@@ -83,18 +90,21 @@ const SelectBox = memo((props: SelectBoxProps) => {
     }, [disabled, isOpen]);
 
     const containerId = `${id}-options`;
+
     const handleSelect = (value: SelectBoxOptionValue) => {
         if (disabled) {
             return;
         }
+
         onSelect(value);
         setIsOpen(false);
     };
+
     return (
         <div
             id={ id }
             ref={ wrapRef }
-            className={ wrapClassName }
+            className={ `${styles.wrap} ${wrapClassName}` }
             data-is-disabled={ disabled }
         >
             <div
@@ -104,16 +114,18 @@ const SelectBox = memo((props: SelectBoxProps) => {
                 aria-controls={ containerId }
                 aria-disabled={ disabled }
                 onClick={(event) => {
-                    if (isOpen || disabled) {
+                    if (readonly || disabled) {
                         return;
                     }
 
                     trackClickAndPreventDefault(
                         event,
-                        `${eventSource}_SELECT_BOX`,
-                        () => setIsOpen(true)
+                        `${eventSource}_SELECT_BOX_TOGGLE`,
+                        () => setIsOpen((isOpen) => !isOpen)
                     );
                 }}
+
+                className={ styles.selectedLabelBox }
             >
                 <Label 
                     label={ selectedValueLabel }
@@ -121,7 +133,7 @@ const SelectBox = memo((props: SelectBoxProps) => {
                     disabled={ disabled }
                 />
                 {
-                    !disabled &&
+                    (!disabled || !readonly)&& 
                         <ArrowIcon 
                             isOpen={ isOpen }
                         />
@@ -131,21 +143,22 @@ const SelectBox = memo((props: SelectBoxProps) => {
                 !disabled && isOpen &&
                     <Container
                         id={ containerId }
-                        className={ containerClassName }
+                        className={ styles.container }
                         role="listbox"
                     >
                         {
                             selectableValues.map(option => {
                                 const { label, value } = option;
+
                                 if (value === props.value) {
                                     return;
                                 }
+
                                 return (
                                     <Option 
                                         key={ `${label}_${value}` }
                                         label={ label }
                                         onSelect={ () => handleSelect(value) }
-                                        optionClassName={ optionClassName }
                                         selected={ false }
                                     />
                                 );
@@ -160,15 +173,14 @@ const SelectBox = memo((props: SelectBoxProps) => {
 type OptionProps = {
     onSelect: () => void;
     label: string;
-    optionClassName: string;
     selected: boolean;
 };
 
-const Option = memo(({ label, onSelect, optionClassName, selected }: OptionProps) => {
+const Option = memo(({ label, onSelect, selected }: OptionProps) => {
     return (
         <div
             onClick={ onSelect }
-            className={ optionClassName }
+            className={ styles.option }
             role="option"
             aria-selected={ selected }
         >
@@ -179,9 +191,10 @@ const Option = memo(({ label, onSelect, optionClassName, selected }: OptionProps
     );
 });
 
-const Label = ({ label, selected = false, disabled = false }: { label: string; selected?: boolean; disabled?: boolean; }) => {
+const Label = ({ label, selected = false, disabled = false, }: { label: string; selected?: boolean; disabled?: boolean; }) => {
     return (
         <span
+            className={ styles.label }
             data-is-selected={ selected }
             data-is-disabled={ disabled }
         >
@@ -204,11 +217,14 @@ const ArrowIcon: FC<{ isOpen: boolean; }> = ({ isOpen }) => {
                     ?   "▲"
                     :   "▼"
     return (
-        <span>
+        <span
+            className={ styles.arrowIcon }
+        >
             {
                 icon
             }
         </span>
     );
 };
+
 export default SelectBox;
