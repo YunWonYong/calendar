@@ -86,6 +86,7 @@ const GroupMemberProfile: FC<{ profile: UserProfileType; metadata?: GroupMemberM
                     </span>
                 </div>
                 <GroupMemberMetadataList 
+                    userId={ profile.userId }
                     metadataList={ metadataList }
                 />
             </div>
