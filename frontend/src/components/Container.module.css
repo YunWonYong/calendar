@@ -12,7 +12,7 @@
 
     /* 표준 속성: Chrome 121+, Firefox, Safari 18.2+ */
     scrollbar-width: thin;
-    scrollbar-color: transparent transparent;   /* 평소엔 thumb 투명 */
+    scrollbar-color: var(--bg-color-muted) transparent;   /* 평소엔 thumb 투명 */
 }
 
 .container[data-is-scrolling="true"] {
