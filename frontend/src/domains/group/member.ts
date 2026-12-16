@@ -90,7 +90,7 @@ export const GROUP_MEMBER_TYPE_TEXT: Record<LocaleType, Record<GroupMemberTypes,
     },
     [LOCALE.EN]: {
         [GROUP_MEMBER_TYPE.LEADER]: "Leader",
-        [GROUP_MEMBER_TYPE.SUB_LEADER]: "Deputy Leader",
+        [GROUP_MEMBER_TYPE.SUB_LEADER]: "Vice Leader",
         [GROUP_MEMBER_TYPE.NORMAL]: "Member",
     },
     [LOCALE.ZH]: {
@@ -145,3 +145,52 @@ export const GROUP_MEMBER_ERROR_CODE = {
 } as const;
 
 export type GroupMemberErrorCode = typeof GROUP_MEMBER_ERROR_CODE[keyof typeof GROUP_MEMBER_ERROR_CODE];
+
+export const GROUP_MEMBER_STATUS_LIST: GroupMemberStatusTypes[] = [
+    GROUP_MEMBER_STATUS.INVITED,
+    GROUP_MEMBER_STATUS.PENDING,
+    GROUP_MEMBER_STATUS.JOINED,
+    GROUP_MEMBER_STATUS.READ_ONLY,
+    GROUP_MEMBER_STATUS.BANNED,
+    GROUP_MEMBER_STATUS.KICKED,
+    GROUP_MEMBER_STATUS.LEFT,
+];
+
+export const GROUP_MEMBER_STATUS_TEXT: Record<LocaleType, Record<GroupMemberStatusTypes, string>> = {
+    [LOCALE.KR]: {
+        [GROUP_MEMBER_STATUS.BANNED]: "차단됨",
+        [GROUP_MEMBER_STATUS.INVITED]: "초대됨",
+        [GROUP_MEMBER_STATUS.JOINED]: "가입됨",
+        [GROUP_MEMBER_STATUS.KICKED]: "강제 퇴장됨",
+        [GROUP_MEMBER_STATUS.LEFT]: "탈퇴함",
+        [GROUP_MEMBER_STATUS.PENDING]: "승인 대기",
+        [GROUP_MEMBER_STATUS.READ_ONLY]: "읽기 전용",
+    },
+    [LOCALE.EN]: {
+        [GROUP_MEMBER_STATUS.BANNED]: "Banned",
+        [GROUP_MEMBER_STATUS.INVITED]: "Invited",
+        [GROUP_MEMBER_STATUS.JOINED]: "Joined",
+        [GROUP_MEMBER_STATUS.KICKED]: "Kicked",
+        [GROUP_MEMBER_STATUS.LEFT]: "Left",
+        [GROUP_MEMBER_STATUS.PENDING]: "Pending",
+        [GROUP_MEMBER_STATUS.READ_ONLY]: "Read-only",
+    },
+    [LOCALE.ZH]: {
+        [GROUP_MEMBER_STATUS.BANNED]: "已封禁",
+        [GROUP_MEMBER_STATUS.INVITED]: "已邀请",
+        [GROUP_MEMBER_STATUS.JOINED]: "已加入",
+        [GROUP_MEMBER_STATUS.KICKED]: "已被移出",
+        [GROUP_MEMBER_STATUS.LEFT]: "已退出",
+        [GROUP_MEMBER_STATUS.PENDING]: "待审核",
+        [GROUP_MEMBER_STATUS.READ_ONLY]: "只读",
+    },
+    [LOCALE.JP]: {
+        [GROUP_MEMBER_STATUS.BANNED]: "禁止",
+        [GROUP_MEMBER_STATUS.INVITED]: "招待済み",
+        [GROUP_MEMBER_STATUS.JOINED]: "加入済み",
+        [GROUP_MEMBER_STATUS.KICKED]: "強制退会",
+        [GROUP_MEMBER_STATUS.LEFT]: "退会済み",
+        [GROUP_MEMBER_STATUS.PENDING]: "承認待ち",
+        [GROUP_MEMBER_STATUS.READ_ONLY]: "読み取り専用",
+    },
+};
