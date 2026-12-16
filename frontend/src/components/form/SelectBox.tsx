@@ -1,4 +1,4 @@
-import type { FC} from "react";
+import type { FC } from "react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 
 import { trackClickAndPreventDefault } from "@/analytics/button";
@@ -25,11 +25,12 @@ export type SelectBoxProps = {
     disabled?: boolean;
     readonly?: boolean;
     wrapClassName?: string;
+    containerClassName?: string;
 };
 
 const SelectBox = memo((props: SelectBoxProps) => {
     const { id, onSelect, eventSource } = props;
-    const { disabled = false, readonly = false, wrapClassName = "" } = props;
+    const { disabled = false, readonly = false, wrapClassName = "", containerClassName = "" } = props;
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const wrapRef = useRef<HTMLDivElement>(null);
     const { selectedValueLabel, selectableValues } = useMemo(() => {
@@ -133,7 +134,7 @@ const SelectBox = memo((props: SelectBoxProps) => {
                     disabled={ disabled }
                 />
                 {
-                    (!disabled || !readonly)&& 
+                    (!disabled && !readonly) && 
                         <ArrowIcon 
                             isOpen={ isOpen }
                         />
@@ -143,7 +144,7 @@ const SelectBox = memo((props: SelectBoxProps) => {
                 !disabled && isOpen &&
                     <Container
                         id={ containerId }
-                        className={ styles.container }
+                        className={ `${styles.container} ${containerClassName}` }
                         role="listbox"
                     >
                         {
