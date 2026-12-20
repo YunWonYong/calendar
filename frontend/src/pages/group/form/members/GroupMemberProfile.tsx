@@ -9,36 +9,39 @@ import GroupMemberMetadataList from "./GroupMemberMetadataList";
 
 import styles from "./GroupMemberProfile.module.css";
 
-import type { GroupMemberMetadataProps, GroupMemberMetadataType, GroupMemberMetaTypes, GroupMemberStatusTypes, GroupMemberTypes } from "@/domains/group/member";
+import type { GroupMemberMetadataProp, GroupMemberMetadataProps, GroupMemberMetadataPropTypes, GroupMemberMetaTypes } from "@/domains/group/member";
 import type { UserProfileType } from "@/domains/user/userType";
 
 const assertMetadataType = <T, > (m: unknown) => {
     return m as T;
 };
 
-const makeMetadata = (metadataType: GroupMemberMetaTypes, metadata: boolean | GroupMemberTypes | GroupMemberStatusTypes): GroupMemberMetadataType => {
+const makeMetadata = (metadataType: GroupMemberMetaTypes, metadata: GroupMemberMetadataPropTypes): GroupMemberMetadataProp => {
     switch (metadataType) {
         case GROUP_MEMBER_PROFILE_META_TYPE.TYPE:
             return {
+                ...metadata,
                 type: GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
-                data: assertMetadataType(metadata),
+                data: assertMetadataType(metadata.data),
             };
         case GROUP_MEMBER_PROFILE_META_TYPE.STATUS:
             return {
+                ...metadata,
                 type: GROUP_MEMBER_PROFILE_META_TYPE.STATUS,
-                data: assertMetadataType(metadata),
+                data: assertMetadataType(metadata.data),
             };
         case GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS:
             return {
+                ...metadata,
                 type: GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS,
-                data: assertMetadataType(metadata),
+                data: assertMetadataType(metadata.data),
             };
     }
 };
 
 const GroupMemberProfile: FC<{ profile: UserProfileType; metadata?: GroupMemberMetadataProps; }> = memo(({ profile, metadata = {} }) => {
     const metadataList = useMemo(() => {
-        const list: GroupMemberMetadataType[] = [];
+        const list: GroupMemberMetadataProp[] = [];
         ORDERED_GROUP_MEMBER_METADATA_TYPES.forEach(metadataType => {
             const m = metadata[metadataType];
 

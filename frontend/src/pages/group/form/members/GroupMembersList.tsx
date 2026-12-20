@@ -15,7 +15,7 @@ import GroupMemberProfile from "./GroupMemberProfile";
 import styles from "./GroupMembersList.module.css";
 
 import type { GroupMemberFormDataType } from "@/domains/group/form";
-import type { GroupMemberInvalidMessageCode, GroupMemberMetadataProps, GroupMemberType, GroupMemberTypes } from "@/domains/group/member";
+import type { GroupMemberInvalidMessageCode, GroupMemberMetadataProps, GroupMemberMetaTypes, GroupMemberType, GroupMemberTypes } from "@/domains/group/member";
 
 
 const GroupMembersList = () => {
@@ -198,6 +198,8 @@ export const MemberList: FC<MemberListProps> = ({ list, userId, isLeaderUser, re
                                 <Member 
                                     data={ member }
                                     isMe={ userId === member.userId }
+                                    isLeader={ isLeaderUser }
+                                    readonly={ readonly }
                                 />
                                 <div
                                     className={ styles.buttonBox }
@@ -256,29 +258,54 @@ const Section: FC<SectionProps> = memo(({ memberType, children }) => {
 type MemberProps = {
     data: GroupMemberFormDataType; 
     isMe: boolean;
+    readonly?: boolean;
     isLeader?: boolean;
 };
 
-const Member: FC<MemberProps> = memo(({ data }) => {
+const makeGroupMemberMetadataProp = <T, > (type: GroupMemberMetaTypes, data: T, disabled: boolean, readonly: boolean) => {
+    return {
+        type,
+        data,
+        readonly,
+        disabled,
+    };
+};
+
+const Member: FC<MemberProps> = memo(({ data, readonly = false, isLeader = false, }) => {
     const groupMemberProps = useMemo(() => {
         const profile: GroupMemberType = {
             ...data,
             isFriend: false,
         };
         const groupMemberMetadataProps: GroupMemberMetadataProps = {
-            [GROUP_MEMBER_PROFILE_META_TYPE.TYPE]: data.type,
-            [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: data.status,
+            [GROUP_MEMBER_PROFILE_META_TYPE.TYPE]: makeGroupMemberMetadataProp(
+                GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+                data.type,
+                !isLeader,
+                readonly,
+            ),
+            [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: makeGroupMemberMetadataProp(
+                GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+                data.status,
+                !isLeader,
+                readonly,
+            ),
         };
         
         if (data.type !== GROUP_MEMBER_TYPE.LEADER) {
-            groupMemberMetadataProps[GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS] = profile.isFriend;
+            groupMemberMetadataProps[GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS] = makeGroupMemberMetadataProp(
+                GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+                profile.isFriend === true,
+                !isLeader,
+                readonly,
+            );
         }
 
         return {
             profile,
             metadata: groupMemberMetadataProps,
         };
-    }, [data, ]);
+    }, [data, readonly, isLeader]);
     
     return (
         <GroupMemberProfile { ...groupMemberProps } />

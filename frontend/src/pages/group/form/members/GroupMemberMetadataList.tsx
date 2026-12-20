@@ -12,10 +12,10 @@ import FriendBadgeIcon from "@/assets/user/friend_icon.webp";
 import NoFriendBadgeIcon from "@/assets/user/no_friend_icon.webp";
 
 import type { SelectBoxOption } from "@/components/form/SelectBox";
-import type { GroupMemberMetadataType, GroupMemberStatusTypes, GroupMemberTypes } from "@/domains/group/member";
+import type { GroupMemberMetadataProp, GroupMemberStatusTypes, GroupMemberTypes } from "@/domains/group/member";
 import type { LocaleType } from "@/domains/locale/locale";
 
-const GroupMemberMetadataList: FC<{ userId: number; metadataList: GroupMemberMetadataType[]; }> = ({ userId, metadataList }) => {
+const GroupMemberMetadataList: FC<{ userId: number; metadataList: GroupMemberMetadataProp[]; }> = ({ userId, metadataList }) => {
     const { locale } = useLocale();
     return (
         <div
@@ -37,35 +37,37 @@ const GroupMemberMetadataList: FC<{ userId: number; metadataList: GroupMemberMet
     );
 };
 
-const GroupMemberMetadata: FC<{ userId: number; metadata: GroupMemberMetadataType; locale: LocaleType; }> = ({ userId, locale, metadata }) => {
+
+const GroupMemberMetadata: FC<{ userId: number; metadata: GroupMemberMetadataProp; locale: LocaleType; }> = ({ userId, locale, metadata }) => {
     switch (metadata.type) {
         case GROUP_MEMBER_PROFILE_META_TYPE.STATUS:
-            return <GroupMemberStatusList userId={ userId } status={ metadata.data } locale={ locale } />
+            return <GroupMemberStatusList { ...metadata } userId={ userId } status={ metadata.data } locale={ locale } />
         case GROUP_MEMBER_PROFILE_META_TYPE.TYPE:
-            return <GroupMemberTypeList userId={ userId } type={ metadata.data } locale={ locale } />
+            return <GroupMemberTypeList { ...metadata } userId={ userId } type={ metadata.data } locale={ locale } />
         case GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS:
             return <GroupMemberFriendBadge userId={ userId } isFriend={ metadata.data } locale={ locale } />
     }
 };
 
-const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes; locale: LocaleType; }> = memo(({ userId, status, locale }) => {
-    const statusText = GROUP_MEMBER_STATUS_TEXT[locale];
-    const { readonly, options } = useMemo(() => {
-        const options: SelectBoxOption[] = [];
-        let readonly = true;
+type DefaultProps = {
+    readonly: boolean;
+    disabled: boolean;
+};
 
-        if (
-            status === GROUP_MEMBER_STATUS.INVITED || 
-            status === GROUP_MEMBER_STATUS.PENDING
-        ) {
-            options.push({ label: statusText[status], value: status, });
-        } else if (
-            status === GROUP_MEMBER_STATUS.BANNED || 
-            status === GROUP_MEMBER_STATUS.KICKED ||
-            status === GROUP_MEMBER_STATUS.LEFT
-        ) {
-            options.push({ label: statusText[status], value: status });
-        } else {
+const checkChangeableMemberStatus = (status: GroupMemberStatusTypes) => {
+    return GROUP_MEMBER_STATUS.JOINED  === status ||
+        GROUP_MEMBER_STATUS.READ_ONLY  === status ||
+        GROUP_MEMBER_STATUS.BANNED  === status ||
+        GROUP_MEMBER_STATUS.KICKED  === status;
+};
+
+const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes; locale: LocaleType; } & DefaultProps> = memo(({ userId, status, locale, readonly, disabled }) => {
+    const statusText = GROUP_MEMBER_STATUS_TEXT[locale];
+    const { options, changeableMemberStatus } = useMemo(() => {
+        const options: SelectBoxOption[] = [];
+        let changeableMemberStatus = true;
+
+        if (checkChangeableMemberStatus(status)) {
             [
                 GROUP_MEMBER_STATUS.JOINED,
                 GROUP_MEMBER_STATUS.READ_ONLY,
@@ -74,20 +76,15 @@ const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes
             ].forEach(status => {
                 options.push({ label: statusText[status], value: status, });
             });
-            readonly = false;
+            changeableMemberStatus = true;
+        } else {
+            options.push({ label: statusText[status], value: status, });
         }
 
         return {
-            readonly,
-            options
+            options,
+            changeableMemberStatus,
         };
-
-        // return {
-        //     readonly: false,
-        //     options: GROUP_MEMBER_STATUS_LIST.map((status) => {
-        //         return { label: statusText[status], value: status, };
-        //     }),
-        // };
     }, [status, statusText]);
 
     return (
@@ -97,18 +94,18 @@ const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes
             onSelect={() => {}}
             value={ status }
             options={ options }
-            readonly={ readonly }
+            readonly={ disabled || readonly || !changeableMemberStatus }
             wrapClassName={ styles.memberStatusSelectBoxWrap }
             containerClassName={ styles.memberStatusSelectBoxContainer }
         />
     );
 });
 
-const GroupMemberTypeList: FC<{ userId: number; type: GroupMemberTypes; locale: LocaleType; }> = memo(({ userId, type, locale }) => {
+const GroupMemberTypeList: FC<{ userId: number; type: GroupMemberTypes; locale: LocaleType; } & DefaultProps> = memo(({ userId, type, locale, readonly, disabled }) => {
     const typeText = GROUP_MEMBER_TYPE_TEXT[locale];
-    const { readonly, options } = useMemo(() => {
+    const { options, changeableMemberType } = useMemo(() => {
         const options: SelectBoxOption[] = [];
-        let readonly = true;
+        let changeableMemberType = false;
 
         if (type === GROUP_MEMBER_TYPE.LEADER) {
             options.push({ label: typeText[GROUP_MEMBER_TYPE.LEADER], value: GROUP_MEMBER_TYPE.LEADER, });
@@ -119,23 +116,13 @@ const GroupMemberTypeList: FC<{ userId: number; type: GroupMemberTypes; locale: 
             ].forEach(type => {
                 options.push({ label: typeText[type], value: type, });
             });
-            readonly = false;
+            changeableMemberType = true;
         }
 
         return {
-            readonly,
-            options
+            options,
+            changeableMemberType,
         };
-        // return {
-        //     readonly: false,
-        //     options: [
-        //         GROUP_MEMBER_TYPE.LEADER,
-        //         GROUP_MEMBER_TYPE.SUB_LEADER,
-        //         GROUP_MEMBER_TYPE.NORMAL,
-        //     ].map(type => {
-        //         return { label: typeText[type], value: type, };
-        //     })
-        // };
     }, [type, typeText]);
     return (
         <SelectBox
@@ -144,7 +131,7 @@ const GroupMemberTypeList: FC<{ userId: number; type: GroupMemberTypes; locale: 
             onSelect={() => {}}
             value={ type }
             options={ options }
-            readonly={ readonly }
+            readonly={ disabled || readonly || !changeableMemberType }
             wrapClassName={ styles.memberTypeSelectBoxWrap }
             containerClassName={ styles.memberTypeSelectBoxContainer }
         />

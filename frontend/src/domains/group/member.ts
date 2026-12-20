@@ -49,25 +49,43 @@ export const ORDERED_GROUP_MEMBER_METADATA_TYPES: GroupMemberMetaTypes[] = [
     GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS,
 ];
 
-export type GroupMemberMetadataType = 
+export type GroupMemeberMetadata<T> = {
+    type: GroupMemberMetaTypes;
+    data: T;
+    readonly: boolean;
+    disabled: boolean;
+};
+
+export type GroupMemberMetadataPropTypes = 
+    GroupMemeberMetadata<GroupMemberTypes>
+    | GroupMemeberMetadata<GroupMemberStatusTypes>
+    | GroupMemeberMetadata<boolean>;
+
+export type GroupMemberMetadataProp =
     {
-        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.STATUS,
-        data: GroupMemberStatusTypes;
-    } |
-    {
-        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.TYPE;
         data: GroupMemberTypes;
-    } |
+        readonly: boolean;
+        disabled: boolean;
+    } | 
     {
-        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS,
+        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.STATUS;
+        data: GroupMemberStatusTypes;
+        readonly: boolean;
+        disabled: boolean;
+    } | 
+    {
+        type: typeof GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS;
         data: boolean;
+        readonly: boolean;
+        disabled: boolean;
     };
 
 export type GroupMemberMetadataProps = Partial<
     {
-        [GROUP_MEMBER_PROFILE_META_TYPE.TYPE]: GroupMemberTypes;
-        [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: GroupMemberStatusTypes;
-        [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: boolean;
+        [GROUP_MEMBER_PROFILE_META_TYPE.TYPE]: GroupMemeberMetadata<GroupMemberTypes>;
+        [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: GroupMemeberMetadata<GroupMemberStatusTypes>;
+        [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: GroupMemeberMetadata<boolean>;
     }
 >;
 

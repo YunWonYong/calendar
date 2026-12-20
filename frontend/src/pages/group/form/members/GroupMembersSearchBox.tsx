@@ -344,7 +344,12 @@ const UserProfile: FC<UserProfileProps> = memo(({ profile, addMember }) => {
         const isFriend = Math.floor(Math.random() * 2) % 2 === 0;
         return {
             // [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: profile.isFriend === true,
-            [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: isFriend,
+            [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: {
+                data: isFriend,
+                disabled: false,
+                readonly: false,
+                type: GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS,
+            },
         };
     }, [profile.isFriend]);
     consoleLogger.debug(`${profile.nickname + "#" + profile.tag} = ${JSON.stringify(metadata)}`);
