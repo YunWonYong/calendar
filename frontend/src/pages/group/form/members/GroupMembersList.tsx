@@ -15,8 +15,7 @@ import GroupMemberProfile from "./GroupMemberProfile";
 import styles from "./GroupMembersList.module.css";
 
 import type { GroupMemberFormDataType } from "@/domains/group/form";
-import type { GroupMemberInvalidMessageCode, GroupMemberMetadataProps, GroupMemberTypes } from "@/domains/group/member";
-import type { UserProfileType } from "@/domains/user/userType";
+import type { GroupMemberInvalidMessageCode, GroupMemberMetadataProps, GroupMemberType, GroupMemberTypes } from "@/domains/group/member";
 
 
 const GroupMembersList = () => {
@@ -262,18 +261,13 @@ type MemberProps = {
 
 const Member: FC<MemberProps> = memo(({ data }) => {
     const groupMemberProps = useMemo(() => {
-        const profile: UserProfileType = {
-            userId: data.userId,
-            tag: data.tag,
-            nickname: data.nickname,
-            profileImageType: data.profileImageType,
-            profileImage: data.profileImage,
+        const profile: GroupMemberType = {
+            ...data,
             isFriend: false,
         };
         const groupMemberMetadataProps: GroupMemberMetadataProps = {
             [GROUP_MEMBER_PROFILE_META_TYPE.TYPE]: data.type,
             [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: data.status,
-            // [GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS]: profile.isFriend,
         };
         
         if (data.type !== GROUP_MEMBER_TYPE.LEADER) {

@@ -1,7 +1,7 @@
 import { LOCALE } from "../locale/locale";
 
 import type { LocaleType } from "../locale/locale";
-import type { UserProfileImageType } from "../user/userType";
+import type { UserProfileType } from "../user/userType";
 
 export const GROUP_MEMBER_STATUS = {
     PENDING: "PENDING",
@@ -31,14 +31,9 @@ export const GROUP_MEMBER_MANIPULATION_TYPES = {
 export type GroupMemberManipulationType = typeof GROUP_MEMBER_MANIPULATION_TYPES[keyof typeof GROUP_MEMBER_MANIPULATION_TYPES];
 
 export type GroupMemberType = {
-    userId: number;
     type: GroupMemberTypes;
-    tag: string;
-    nickname: string;
-    profileImage: string;
-    profileImageType: UserProfileImageType;
     status: GroupMemberStatusTypes;
-};
+} & UserProfileType;
 
 export const GROUP_MEMBER_PROFILE_META_TYPE = {
     STATUS: "status",

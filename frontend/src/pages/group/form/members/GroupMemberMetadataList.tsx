@@ -58,7 +58,7 @@ const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes
             status === GROUP_MEMBER_STATUS.INVITED || 
             status === GROUP_MEMBER_STATUS.PENDING
         ) {
-            options.push({ label: statusText[GROUP_MEMBER_STATUS.PENDING], value: GROUP_MEMBER_STATUS.PENDING, });
+            options.push({ label: statusText[status], value: status, });
         } else if (
             status === GROUP_MEMBER_STATUS.BANNED || 
             status === GROUP_MEMBER_STATUS.KICKED ||
@@ -89,6 +89,7 @@ const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes
         //     }),
         // };
     }, [status, statusText]);
+
     return (
         <SelectBox 
             id={ `GROUP_MEMBER_STATUS_${userId}` }
