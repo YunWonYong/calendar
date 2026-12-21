@@ -36,8 +36,9 @@ const CreateGroupPage = () => {
                 <GroupEmblemFormProvider>
                     <GroupMembersFormProvider
                         formData={ memberServerData }
-                        userPlanBenefit={ planBenefit }
+                        groupLeaderPlanBenefit={ planBenefit }
                         isCreatePage={ true }
+                        isCurrentUserGroupLeader={ true }
                     >
                         <GroupCreateFormProvider>
                             <GroupCreateForm />

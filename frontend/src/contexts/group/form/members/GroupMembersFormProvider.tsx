@@ -31,12 +31,13 @@ const checkAddedMaxMemberCount = (members: GroupMemberFormDataType[], targetMemb
 
 type GroupMembersFormProviderProps = { 
     children: ReactNode; 
-    userPlanBenefit: PlanBenefitType;
+    groupLeaderPlanBenefit: PlanBenefitType;
     formData?: GroupMemberServerData;
     isCreatePage?: boolean;
+    isCurrentUserGroupLeader: boolean;
 };
 
-const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children, formData, userPlanBenefit, isCreatePage = false, }) => {
+const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children, formData, groupLeaderPlanBenefit, isCreatePage = false, isCurrentUserGroupLeader }) => {
     const [state, dispatch] = useGroupFormReducer<GroupMembersFormState>(
         getDefaultState(formData, isCreatePage),
         reducer
@@ -68,9 +69,9 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             memberErrorCode = leaderMembers.length === 0
             ?   GROUP_MEMBER_ERROR_CODE.REQUIRED_LEADER_MEMBER
             :   GROUP_MEMBER_ERROR_CODE.EXCEED_LEADER_MEMBER;
-        } else if (subLeaderMembers.length > userPlanBenefit.maxSubLeaders.value) {
+        } else if (subLeaderMembers.length > groupLeaderPlanBenefit.maxSubLeaders.value) {
             memberErrorCode = GROUP_MEMBER_ERROR_CODE.EXCEED_SUB_LEADER_MEMBERS;
-        } else if (members.length > userPlanBenefit.maxOwnedGroupMembers.value) {
+        } else if (members.length > groupLeaderPlanBenefit.maxOwnedGroupMembers.value) {
             memberErrorCode = GROUP_MEMBER_ERROR_CODE.EXCEED_NORMAL_MEMBERS;
         }
         
@@ -84,9 +85,16 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
         });
         
         return false;
-    }, [state.formData.members, userPlanBenefit.maxOwnedGroupMembers, userPlanBenefit.maxSubLeaders]);
+    }, [state.formData.members, state.errorCode, groupLeaderPlanBenefit.maxOwnedGroupMembers, groupLeaderPlanBenefit.maxSubLeaders]);
 
     const addMember = useCallback((member: GroupMemberType) => {
+        if (!isCurrentUserGroupLeader) {
+            dispatch({
+                type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
+                errorCode: GROUP_MEMBER_ERROR_CODE.MANIPULATION_FORBIDDEN,
+            });
+            return;
+        }
         const { errorCode, formData: { members } } = state;
 
         if (errorCode) {
@@ -97,8 +105,8 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             members, 
             member.type, 
             member.type === GROUP_MEMBER_TYPE.SUB_LEADER
-                ?   userPlanBenefit.maxSubLeaders.value
-                :   userPlanBenefit.maxOwnedGroupMembers.value
+                ?   groupLeaderPlanBenefit.maxSubLeaders.value
+                :   groupLeaderPlanBenefit.maxOwnedGroupMembers.value
         );
 
         if (!isNullOrUndefined(checkErrorCode)) {
@@ -113,21 +121,35 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             type: GROUP_MEMBERS_FORM_ACTIONS.ADD_MEMBER, 
             data: member,
         });
-    }, [state.errorCode, state.formData.members, userPlanBenefit.maxOwnedGroupMembers, userPlanBenefit.maxSubLeaders]);
+    }, [state.errorCode, state.formData.members, groupLeaderPlanBenefit.maxOwnedGroupMembers, groupLeaderPlanBenefit.maxSubLeaders, isCurrentUserGroupLeader]);
 
     const removeMember = useCallback((userId: number) => {
+        if (!isCurrentUserGroupLeader) {
+            dispatch({
+                type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
+                errorCode: GROUP_MEMBER_ERROR_CODE.MANIPULATION_FORBIDDEN,
+            });
+            return;
+        }
         dispatch({ 
             type: GROUP_MEMBERS_FORM_ACTIONS.REMOVE_MEMBER,
             userId 
         });
-    }, []);
+    }, [isCurrentUserGroupLeader]);
 
     const modifyMember = useCallback((member: GroupMemberType) => {
+        if (!isCurrentUserGroupLeader) {
+            dispatch({
+                type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
+                errorCode: GROUP_MEMBER_ERROR_CODE.MANIPULATION_FORBIDDEN,
+            });
+            return;
+        }
         dispatch({
             type: GROUP_MEMBERS_FORM_ACTIONS.MODIFY_MEMBER,
             data: member
         });
-    }, []);
+    }, [isCurrentUserGroupLeader]);
 
     const value = useMemo<GroupMembersContextType>(() => {
         return {
