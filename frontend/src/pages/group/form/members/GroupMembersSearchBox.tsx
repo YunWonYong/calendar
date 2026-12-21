@@ -5,6 +5,7 @@ import { consoleLogger } from "@/analytics/logger/console";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import { TextInput } from "@/components/form/TextInput";
+import Loading from "@/components/loading/Loading";
 import Overlay from "@/components/overlay/Overlay";
 import { BUTTON_COLOR, BUTTON_SIZE } from "@/domains/button/buttonType";
 import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_STATUS, GROUP_MEMBER_TYPE } from "@/domains/group/member";
@@ -327,8 +328,13 @@ const UserProfileList: FC<UserProfileListProps> = memo(({ list, isFetching, hasN
                 }
                 {
                     isFetching &&
-                        <li>
-                            <Loading />
+                        <li
+                            className={ styles.nextPageLoadingWrap }
+                        >
+                            <Loading 
+                                hiddenSpinner={ true }
+                                textClassName={ styles.loadingText }
+                            />
                         </li>
                 }
             </ul>
@@ -379,18 +385,11 @@ const UserProfile: FC<UserProfileProps> = memo(({ profile, addMember }) => {
 const FirstPageLoading = () => {
     return (
         <Overlay>
-            <Loading />
+            <Loading
+                spinnerClassName={ styles.loadingSpinner }
+                textClassName={ styles.loadingText }                
+            />
         </Overlay>
-    );
-};
-
-const Loading = () => {
-    return (
-        <div>
-            <span>
-                Loading....
-            </span>
-        </div>
     );
 };
 

@@ -108,6 +108,20 @@
     font-weight: 400;
 }
 
+.loading_spinner {
+    width: 48px;
+    height: 48px;
+}
+
+.loading_text {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.next_page_loading_wrap {
+    box-sizing: border-box;
+    padding-top: 0.5rem;
+}
 @media (max-width: 640px) {
     .search_container {
         width: 250px;
