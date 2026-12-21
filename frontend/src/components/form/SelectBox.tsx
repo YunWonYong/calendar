@@ -93,7 +93,7 @@ const SelectBox = memo((props: SelectBoxProps) => {
     const containerId = `${id}-options`;
 
     const handleSelect = (value: SelectBoxOptionValue) => {
-        if (disabled) {
+        if (disabled || readonly) {
             return;
         }
 
