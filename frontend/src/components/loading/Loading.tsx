@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 
 import { LOCALE } from "@/domains/locale/locale";
 import useLocale from "@/hooks/locale/useLocale";
@@ -26,7 +26,17 @@ const LOADING_TEXT: Record<LocaleType, { text: string; dot: string; }> = {
     },
 };
 
-const Loading = () => {
+
+type LoadingProps = {
+    jobType?: "create" | "modify" | "search";
+    hiddenSpinner?: boolean;
+
+    textClassName?: string;
+    spinnerClassName?: string;
+};
+
+const Loading: FC<LoadingProps> = (props) => {
+    const { hiddenSpinner = false, textClassName = "", spinnerClassName = "" } = props;
     const { locale } = useLocale();
     const dot = LOADING_TEXT[locale].dot;
     const [dots, setDots] = useState("");
@@ -44,11 +54,14 @@ const Loading = () => {
             <div
                 className={ styles.inner }
             >
-                <span
-                    className={ styles.spinner  }
-                ></span>
+                {
+                    !hiddenSpinner &&
+                        <span
+                            className={ `${styles.spinner} ${spinnerClassName}` }
+                        ></span>
+                }
                 <p
-                    className={ styles.text }
+                    className={ `${styles.text} ${textClassName}` }
                 >
                     {
                         LOADING_TEXT[locale].text
