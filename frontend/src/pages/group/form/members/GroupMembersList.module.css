@@ -30,6 +30,18 @@
     min-height: 64px;
 }
 
+.header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.header_total_text_box {
+    display: flex;
+    align-items: flex-end;
+    font-size: 0.7rem;
+    vertical-align: bottom;
+}
 /* .section > .article {
     flex: 1;
     min-height: 0;

@@ -1,10 +1,10 @@
 
-import type { ReactNode } from "react";
-import { type FC, memo, useMemo, useState } from "react";
+import type { FC, ReactNode } from "react";
+import { memo, useMemo, useState } from "react";
 
 import Button from "@/components/Button";
 import Container from "@/components/Container";
-import { GROUP_MEMBER_INVALID_MESSAGE_CODE, GROUP_MEMBER_INVALID_MESSAGES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_TYPE, GROUP_MEMBER_TYPE_TEXT } from "@/domains/group/member";
+import { GROUP_MEMBER_INVALID_MESSAGE_CODE, GROUP_MEMBER_INVALID_MESSAGES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_TYPE, GROUP_MEMBERS_LIST_HEADER_TEXT } from "@/domains/group/member";
 import useAuth from "@/hooks/auth/useAuth";
 import useGroupMembersAction from "@/hooks/group/form/member/UseGroupMembersAction";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
@@ -110,6 +110,7 @@ const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode }
     return (
         <Section
             memberType={ memberType }
+            count={ list.length }
         >
             {
                 isEmpty(list)
@@ -172,21 +173,35 @@ export const MemberList: FC<MemberListProps> = ({ list, readonly }) => {
 type SectionProps = {
     memberType: GroupMemberTypes;
     children: ReactNode;
+    count?: number;
 };
 
-const Section: FC<SectionProps> = memo(({ memberType, children }) => {
+const Section: FC<SectionProps> = memo(({ memberType, children, count }) => {
     const { locale } = useLocale();
+    const { memberTypeText, memberCount } = GROUP_MEMBERS_LIST_HEADER_TEXT[locale];
     return (
         <section
             className={ styles.section }
             data-member-type={ memberType }
         >
-            <header>
+            <header
+                className={ styles.header }
+            >
                 <h5>
                     { 
-                        GROUP_MEMBER_TYPE_TEXT[locale][memberType]
+                        memberTypeText[memberType]
                     }
                 </h5>
+                {
+                    count &&
+                        <div
+                            className={ styles.headerTotalTextBox }
+                        >
+                            <span>
+                                { memberCount.total } { count }{ memberCount.unit } 
+                            </span>
+                        </div>
+                }
             </header>
             {
                 children

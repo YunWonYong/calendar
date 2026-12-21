@@ -208,3 +208,43 @@ export const GROUP_MEMBER_STATUS_TEXT: Record<LocaleType, Record<GroupMemberStat
         [GROUP_MEMBER_STATUS.READ_ONLY]: "読み取り専用",
     },
 };
+
+
+type GroupMembersHeaderText = {
+    memberTypeText: Record<GroupMemberTypes, string>;
+    memberCount: {
+        total: string;
+        unit: string;
+    };
+};
+
+export const GROUP_MEMBERS_LIST_HEADER_TEXT: Record<LocaleType, GroupMembersHeaderText> = {
+    [LOCALE.KR]: {
+        memberTypeText: GROUP_MEMBER_TYPE_TEXT.KR,
+        memberCount: {
+            total: "총",
+            unit: "명"
+        },
+    },
+    [LOCALE.EN]: {
+        memberTypeText: GROUP_MEMBER_TYPE_TEXT.EN,
+        memberCount: {
+            total: "Total",
+            unit: ""
+        },
+    },
+    [LOCALE.ZH]: {
+        memberTypeText: GROUP_MEMBER_TYPE_TEXT.ZH,
+        memberCount: {
+            total: "共",
+            unit: "人",
+        },
+    },
+    [LOCALE.JP]: {
+        memberTypeText: GROUP_MEMBER_TYPE_TEXT.JP,
+        memberCount: {
+            total: "合計",
+            unit: "人",
+        },
+    },
+};
