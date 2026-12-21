@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, useState } from "react";
 import Container from "@/components/Container";
 import GroupEmblem from "@/components/group/GroupEmblem";
 import { GROUP_EMBLEM_TYPE, GROUP_FORM_MODE, GROUP_FORM_TITLE } from "@/domains/group/form";
-import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE } from "@/domains/group/member";
+import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE, GROUP_MEMBERS_LIST_HEADER_TEXT } from "@/domains/group/member";
 import useGroupCreateForm from "@/hooks/group/create/UseGroupCreateForm";
 import useLocale from "@/hooks/locale/useLocale";
 
@@ -151,6 +151,8 @@ const GroupCustomEmblemPreviewForm = ({ file }: { file: File; }) => {
 };
 
 const GroupMembersPreviewForm: FC<GroupPreviewFormProps<GroupCreateMembersFormData>> = memo(({ formData, title }) => {
+    const { locale } = useLocale();
+    const headerText = GROUP_MEMBERS_LIST_HEADER_TEXT[locale];
     const sortedMembers = useMemo<GroupMemberFormDataType[]>(() => {
         const ascUserIdSortedMembers = formData.sort((prev, next) => {
             return prev.userId < next.userId? 1: 0;
@@ -180,7 +182,6 @@ const GroupMembersPreviewForm: FC<GroupPreviewFormProps<GroupCreateMembersFormDa
         });
     }, [formData]);
 
-    console.log(sortedMembers);
     return (
         <section>
             <header
@@ -195,6 +196,13 @@ const GroupMembersPreviewForm: FC<GroupPreviewFormProps<GroupCreateMembersFormDa
             <article
                 className={ styles.article }
             >
+                <div
+                    className={ styles.membersHeaderTextWrap }
+                >
+                    <span>
+                        { headerText.memberCount.total } { sortedMembers.length }{ headerText.memberCount.unit }
+                    </span>
+                </div>
                 <div
                     className={ styles.membersWrap }
                 >
