@@ -34,6 +34,7 @@ export type GroupFormTypes = typeof GROUP_FORM_TYPE[keyof typeof GROUP_FORM_TYPE
 
 export type GroupFormContextType<T> = {
     formData: T;
+    isCurrentUserGroupLeader: boolean;
     isValidFormData: () => boolean;
 };
 
@@ -42,6 +43,11 @@ export type GroupFormState<T, O> = {
     formData: T;
     isValid: boolean;
     isDirty: boolean;
+};
+
+export type GroupFormProviderCommonProps = {
+    isCurrentUserGroupLeader: boolean;
+    isCreatePage?: boolean;
 };
 
 export type GroupBasicFormData = {

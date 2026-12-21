@@ -1,5 +1,5 @@
 
-import type { ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 import { useCallback, useMemo, useRef } from "react";
 
 import { GROUP_BASIC_ACTION_TYPES, GROUP_BASIC_FORM_ACTIONS } from "@/domains/group/form";
@@ -13,9 +13,14 @@ import { hasIncompleteKorean, hasKorean } from "@/lib/validation/validation";
 import { getDefaultState, reducer } from "./GroupBasicForm";
 import GroupBasicFormContext from "./GroupBasicFormContext";
 
-import type { GroupBasicFormChangeNameHandleType, GroupBasicFormChangeNameTypes, GroupBasicFormChangeVisibilityHandleType, GroupBasicFormData, GroupBasicFormRadioButtonPlanBenefitData, GroupBasicFormSelectPlanIdHandleType, GroupBasicFormState } from "@/domains/group/form";
+import type { GroupBasicFormChangeNameHandleType, GroupBasicFormChangeNameTypes, GroupBasicFormChangeVisibilityHandleType, GroupBasicFormData, GroupBasicFormRadioButtonPlanBenefitData, GroupBasicFormSelectPlanIdHandleType, GroupBasicFormState, GroupFormProviderCommonProps } from "@/domains/group/form";
 
-const GroupBasicFormProvider = ({ children, formData }: { children: ReactNode; formData?: GroupBasicFormData; }) => {
+type GroupBasicFormProviderProps = {
+    children: ReactNode; 
+    formData?: GroupBasicFormData;
+} & GroupFormProviderCommonProps;
+
+const GroupBasicFormProvider: FC<GroupBasicFormProviderProps> = ({ children, formData, isCurrentUserGroupLeader }) => {
     const { plans, planMetadataList } = usePlan();
     const [state, dispatch] = useGroupFormReducer<GroupBasicFormState>(
         getDefaultState(formData),
@@ -93,7 +98,8 @@ const GroupBasicFormProvider = ({ children, formData }: { children: ReactNode; f
         maxOwnedMemberPlanBenefits,
         maxSubLeaderPlanBenefits,
         groupVisibilityTypeList: GROUP_VISIBILITY_TYPE_LIST,
-    }), [state, maxOwnedMemberPlanBenefits, maxSubLeaderPlanBenefits, isValidFormData, onChangeName, onSelectPlanId, onSelectVisibilityType]);
+        isCurrentUserGroupLeader,
+    }), [state, maxOwnedMemberPlanBenefits, maxSubLeaderPlanBenefits, isValidFormData, onChangeName, onSelectPlanId, onSelectVisibilityType, isCurrentUserGroupLeader]);
 
     return (
         <GroupBasicFormContext.Provider

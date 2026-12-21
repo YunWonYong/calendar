@@ -10,6 +10,8 @@ const GroupBasicPage: FC<{ formData?: GroupBasicFormData; }> = ({ formData }) =>
     return (
         <GroupBasicFormProvider
             formData={ formData }
+            isCurrentUserGroupLeader={ false }
+            isCreatePage={ false }
         >
             <GroupBasicForm />
         </GroupBasicFormProvider>

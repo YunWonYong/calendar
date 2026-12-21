@@ -9,7 +9,7 @@ import { isNullOrUndefined } from "@/lib/validation/validation";
 import { getDefaultState, reducer } from "./GroupMembersForm";
 import GroupMembersFormContext from "./GroupMembersFormContext";
 
-import type { GroupMemberFormDataType, GroupMembersContextType, GroupMembersFormState } from "@/domains/group/form";
+import type { GroupFormProviderCommonProps, GroupMemberFormDataType, GroupMembersContextType, GroupMembersFormState } from "@/domains/group/form";
 import type { GroupMemberErrorCode, GroupMemberServerData, GroupMemberType, GroupMemberTypes } from "@/domains/group/member";
 import type { PlanBenefitType } from "@/domains/plan/planContextType";
 
@@ -33,9 +33,7 @@ type GroupMembersFormProviderProps = {
     children: ReactNode; 
     groupLeaderPlanBenefit: PlanBenefitType;
     formData?: GroupMemberServerData;
-    isCreatePage?: boolean;
-    isCurrentUserGroupLeader: boolean;
-};
+} & GroupFormProviderCommonProps;
 
 const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children, formData, groupLeaderPlanBenefit, isCreatePage = false, isCurrentUserGroupLeader }) => {
     const [state, dispatch] = useGroupFormReducer<GroupMembersFormState>(
@@ -95,6 +93,7 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             });
             return;
         }
+
         const { errorCode, formData: { members } } = state;
 
         if (errorCode) {
@@ -131,6 +130,7 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             });
             return;
         }
+
         dispatch({ 
             type: GROUP_MEMBERS_FORM_ACTIONS.REMOVE_MEMBER,
             userId 
@@ -145,6 +145,7 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             });
             return;
         }
+
         dispatch({
             type: GROUP_MEMBERS_FORM_ACTIONS.MODIFY_MEMBER,
             data: member
@@ -158,8 +159,9 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             addMember,
             removeMember,
             modifyMember,
+            isCurrentUserGroupLeader,
         };
-    }, [state.formData, addMember, removeMember, modifyMember, isValidFormData]);
+    }, [state.formData, addMember, removeMember, modifyMember, isValidFormData, isCurrentUserGroupLeader]);
     return (
         <GroupMembersFormContext.Provider
             value={ value }

@@ -32,8 +32,14 @@ const CreateGroupPage = () => {
     }, [userInfo]);
     return (
         <GroupCreateFlowProvider>
-            <GroupBasicFormProvider>
-                <GroupEmblemFormProvider>
+            <GroupBasicFormProvider
+                isCreatePage={ true }
+                isCurrentUserGroupLeader={ true }
+            >
+                <GroupEmblemFormProvider
+                    isCreatePage={ true }
+                    isCurrentUserGroupLeader={ true }
+                >
                     <GroupMembersFormProvider
                         formData={ memberServerData }
                         groupLeaderPlanBenefit={ planBenefit }

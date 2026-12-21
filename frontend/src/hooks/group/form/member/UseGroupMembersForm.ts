@@ -44,6 +44,7 @@ const useGroupMembersForm = () => {
                 removeMember: ctx.removeMember,
                 modifyMember: ctx.modifyMember,
                 members,
+                isCurrentUserGroupLeader: ctx.isCurrentUserGroupLeader,
             };
         }, 
         [
@@ -52,7 +53,8 @@ const useGroupMembersForm = () => {
             ctx.addMember,
             ctx.removeMember,
             ctx.modifyMember,
-            members
+            members,
+            ctx.isCurrentUserGroupLeader
         ]
     );
     return result;
