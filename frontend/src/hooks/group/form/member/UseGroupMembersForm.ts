@@ -40,19 +40,13 @@ const useGroupMembersForm = () => {
             return {
                 formData: ctx.formData,
                 isValidFormData: ctx.isValidFormData,
-                addMember: ctx.addMember,
-                removeMember: ctx.removeMember,
-                modifyMember: ctx.modifyMember,
                 members,
                 isCurrentUserGroupLeader: ctx.isCurrentUserGroupLeader,
             };
         }, 
         [
             ctx.formData,
-            ctx.isValidFormData, 
-            ctx.addMember,
-            ctx.removeMember,
-            ctx.modifyMember,
+            ctx.isValidFormData,
             members,
             ctx.isCurrentUserGroupLeader
         ]

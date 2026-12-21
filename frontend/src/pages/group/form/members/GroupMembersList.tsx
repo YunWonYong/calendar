@@ -1,11 +1,12 @@
 
 import type { ReactNode } from "react";
-import { type FC, memo, useCallback, useMemo } from "react";
+import { type FC, memo, useMemo } from "react";
 
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import { GROUP_MEMBER_INVALID_MESSAGE_CODE, GROUP_MEMBER_INVALID_MESSAGES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_TYPE, GROUP_MEMBER_TYPE_TEXT } from "@/domains/group/member";
 import useAuth from "@/hooks/auth/useAuth";
+import useGroupMembersAction from "@/hooks/group/form/member/UseGroupMembersAction";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
 import useLocale from "@/hooks/locale/useLocale";
 import { isEmpty, isNullOrUndefined } from "@/lib/validation/validation";
@@ -19,26 +20,15 @@ import type { GroupMemberInvalidMessageCode, GroupMemberMetadataProps, GroupMemb
 
 
 const GroupMembersList = () => {
-    const { userInfo } = useAuth();
-    const { members, removeMember } = useGroupMembersForm();
-    const isLeaderUser = useMemo(() => {
-        if (isNullOrUndefined(userInfo) || isNullOrUndefined(members.leader)) {
-            return false;
-        }
+    const { members } = useGroupMembersForm();
 
-        return userInfo.id === members.leader.userId;
-    }, [userInfo, members]);
-
-    const remove = useCallback((userId: number) => {
-        if (!isLeaderUser) {
-            return;
-        }
-
-        removeMember(userId);
-    }, [isLeaderUser, removeMember]);
-
-    if (isNullOrUndefined(userInfo) || isNullOrUndefined(members.leader)) {
-        return;
+    if (isNullOrUndefined(members.leader)) {
+        return (
+            <InvalidTextBox 
+                isError={ true }
+                messageCode={ GROUP_MEMBER_INVALID_MESSAGE_CODE.LEADER_EMPTY }
+            />
+        );
     }
 
     return (
@@ -48,19 +38,14 @@ const GroupMembersList = () => {
             <LeaderMember 
                 memberType={ GROUP_MEMBER_TYPE.LEADER }
                 data={ members.leader }
-                isLeaderUser={ isLeaderUser }
             />
             <Members 
                 memberType={ GROUP_MEMBER_TYPE.SUB_LEADER }
                 list={ members.subLeader }
-                isLeaderUser={ isLeaderUser }
-                removeMember={ remove }
             />
             <Members 
                 memberType={ GROUP_MEMBER_TYPE.NORMAL }
                 list={ members.normal }
-                isLeaderUser={ isLeaderUser }
-                removeMember={ remove }
             />
         </div>
     );
@@ -68,26 +53,13 @@ const GroupMembersList = () => {
 
 type LeaderMemberProps = {
     memberType: GroupMemberTypes; 
-    data: GroupMemberFormDataType | null;
-    isLeaderUser: boolean;
-    invalidMessageCode?: GroupMemberInvalidMessageCode;
+    data: GroupMemberFormDataType;
 };
 
-const LeaderMember: FC<LeaderMemberProps> = memo(({ memberType, data, invalidMessageCode, isLeaderUser }) => {
+const LeaderMember: FC<LeaderMemberProps> = memo(({ memberType, data }) => {
     const { userInfo } = useAuth();
-    const invalidTextBoxProps = useMemo(() => {
-        if (invalidMessageCode) {
-            return {
-                messageCode: invalidMessageCode,
-                isError: true,
-            };
-        }
+    const { isCurrentUserGroupLeader } = useGroupMembersForm();
 
-        return {
-            messageCode: GROUP_MEMBER_INVALID_MESSAGE_CODE.LEADER_EMPTY,
-        };
-    }, [memberType, invalidMessageCode]);
-    
     if (isNullOrUndefined(userInfo)) {
         return;
     }
@@ -102,17 +74,11 @@ const LeaderMember: FC<LeaderMemberProps> = memo(({ memberType, data, invalidMes
                 <div
                     className={ styles.member }
                 >
-                    {
-                        isNullOrUndefined(data)
-                            ?   <InvalidTextBox 
-                                    { ...invalidTextBoxProps }
-                                />
-                            :   <Member 
-                                    data={ data }
-                                    isMe={ isLeaderUser }
-                                    isLeader={ isLeaderUser }
-                                />
-                    }
+                    <Member 
+                        data={ data }
+                        isMe={ isCurrentUserGroupLeader }
+                        isCurrentUserGroupLeader={ isCurrentUserGroupLeader }
+                    />
                 </div>
             </article>
         </Section>
@@ -122,13 +88,10 @@ const LeaderMember: FC<LeaderMemberProps> = memo(({ memberType, data, invalidMes
 type MembersProps = {
     memberType: GroupMemberTypes; 
     list: GroupMemberFormDataType[];
-    isLeaderUser: boolean;
-    removeMember: (userId: number) => void;
     invalidMessageCode?: GroupMemberInvalidMessageCode;
 };
 
-const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode, isLeaderUser, removeMember }) => {
-    const { userInfo } = useAuth();
+const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode }) => {
     const invalidTextBoxProps = useMemo(() => {
         if (invalidMessageCode) {
             return {
@@ -147,11 +110,6 @@ const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode, 
             messageCode
         };
     }, [memberType, invalidMessageCode]);
-
-    if (isNullOrUndefined(userInfo)) {
-        return;
-    }
-
     return (
         <Section
             memberType={ memberType }
@@ -163,9 +121,6 @@ const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode, 
                         />
                     :   <MemberList 
                             list={ list }
-                            userId={ userInfo.id }
-                            isLeaderUser={ isLeaderUser }
-                            removeMember={ removeMember }
                         />
             }
         </Section>
@@ -174,13 +129,18 @@ const Members: FC<MembersProps> = memo(({ memberType, list, invalidMessageCode, 
 
 export type MemberListProps = {
     list: GroupMemberFormDataType[];
-    isLeaderUser?: boolean;
-    userId?: number;
     readonly?: boolean;
-    removeMember?: (userId: number) => void;
 };
 
-export const MemberList: FC<MemberListProps> = ({ list, userId, isLeaderUser, readonly, removeMember }) => {
+export const MemberList: FC<MemberListProps> = ({ list, readonly }) => {
+    const { userInfo } = useAuth();
+    const { isCurrentUserGroupLeader } = useGroupMembersForm();
+    const { removeMember } = useGroupMembersAction();
+
+    if (isNullOrUndefined(userInfo)) {
+        return;
+    }
+
     return (
         <Container
             className={ styles.article }
@@ -197,15 +157,15 @@ export const MemberList: FC<MemberListProps> = ({ list, userId, isLeaderUser, re
                             >
                                 <Member 
                                     data={ member }
-                                    isMe={ userId === member.userId }
-                                    isLeader={ isLeaderUser }
+                                    isMe={ userInfo.id === member.userId }
+                                    isCurrentUserGroupLeader={ isCurrentUserGroupLeader }
                                     readonly={ readonly }
                                 />
                                 <div
                                     className={ styles.buttonBox }
                                 >
                                     {
-                                        !readonly &&
+                                        !readonly && isCurrentUserGroupLeader &&
                                             <Button 
                                                 eventName="GROUP_MEMBER_REMOVE"
                                                 size="small"
@@ -216,7 +176,6 @@ export const MemberList: FC<MemberListProps> = ({ list, userId, isLeaderUser, re
                                                         removeMember(member.userId);
                                                     }
                                                 }}
-                                                disabled={ !isLeaderUser }
                                             />
                                     }
                                 </div>
@@ -257,9 +216,9 @@ const Section: FC<SectionProps> = memo(({ memberType, children }) => {
 
 type MemberProps = {
     data: GroupMemberFormDataType; 
+    isCurrentUserGroupLeader: boolean;
     isMe: boolean;
     readonly?: boolean;
-    isLeader?: boolean;
 };
 
 const makeGroupMemberMetadataProp = <T, > (type: GroupMemberMetaTypes, data: T, disabled: boolean, readonly: boolean) => {
@@ -271,7 +230,7 @@ const makeGroupMemberMetadataProp = <T, > (type: GroupMemberMetaTypes, data: T, 
     };
 };
 
-const Member: FC<MemberProps> = memo(({ data, readonly = false, isLeader = false, }) => {
+const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGroupLeader, }) => {
     const groupMemberProps = useMemo(() => {
         const profile: GroupMemberType = {
             ...data,
@@ -281,13 +240,13 @@ const Member: FC<MemberProps> = memo(({ data, readonly = false, isLeader = false
             [GROUP_MEMBER_PROFILE_META_TYPE.TYPE]: makeGroupMemberMetadataProp(
                 GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
                 data.type,
-                !isLeader,
+                !isCurrentUserGroupLeader,
                 readonly,
             ),
             [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: makeGroupMemberMetadataProp(
                 GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
                 data.status,
-                !isLeader,
+                !isCurrentUserGroupLeader,
                 readonly,
             ),
         };
@@ -296,7 +255,7 @@ const Member: FC<MemberProps> = memo(({ data, readonly = false, isLeader = false
             groupMemberMetadataProps[GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS] = makeGroupMemberMetadataProp(
                 GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
                 profile.isFriend === true,
-                !isLeader,
+                !isCurrentUserGroupLeader,
                 readonly,
             );
         }
@@ -305,7 +264,7 @@ const Member: FC<MemberProps> = memo(({ data, readonly = false, isLeader = false
             profile,
             metadata: groupMemberMetadataProps,
         };
-    }, [data, readonly, isLeader]);
+    }, [data, readonly, isCurrentUserGroupLeader]);
     
     return (
         <GroupMemberProfile { ...groupMemberProps } />

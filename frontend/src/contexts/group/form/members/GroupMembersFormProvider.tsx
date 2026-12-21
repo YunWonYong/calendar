@@ -145,12 +145,23 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             });
             return;
         }
+        
+        const maxSubLeaders = groupLeaderPlanBenefit.maxSubLeaders.value;
+        const errorCode = checkAddedMaxMemberCount(state.formData.members, GROUP_MEMBER_TYPE.SUB_LEADER, maxSubLeaders);
 
+        if (errorCode) {
+            dispatch({
+                type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
+                errorCode,
+            });
+            return;
+        }
+        
         dispatch({
             type: GROUP_MEMBERS_FORM_ACTIONS.MODIFY_MEMBER,
             data: member
         });
-    }, [isCurrentUserGroupLeader]);
+    }, [state.formData.members, isCurrentUserGroupLeader, groupLeaderPlanBenefit.maxSubLeaders]);
 
     const value = useMemo<GroupMembersContextType>(() => {
         return {

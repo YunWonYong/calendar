@@ -9,6 +9,7 @@ import Overlay from "@/components/overlay/Overlay";
 import { BUTTON_COLOR, BUTTON_SIZE } from "@/domains/button/buttonType";
 import { GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_STATUS, GROUP_MEMBER_TYPE } from "@/domains/group/member";
 import { USER_PROFILE_SEARCH_ERROR_CODE, USER_PROFILE_SEARCH_ERROR_MESSAGE } from "@/domains/user/useUserProfileSearchError";
+import useGroupMembersAction from "@/hooks/group/form/member/UseGroupMembersAction";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
 import useLocale from "@/hooks/locale/useLocale";
 import useUserProfileList from "@/hooks/user/UseUserProfileList";
@@ -27,16 +28,17 @@ import type { UserProfilePagingInfo, UserProfileSearchApiInfo, UserProfileSearch
 const GroupMembersSearchBox = () => {
     const { locale } = useLocale();
     const { searchInfo, searchApiInfo, pagingInfo } = useUserProfileList();
-    const form = useGroupMembersForm();
+    const { formData } = useGroupMembersForm();
+    const formActions = useGroupMembersAction();
     const wrapperRef = useRef<HTMLDivElement>(null);
     const [ isResultDismissed, setIsResultDismissed ] = useState<boolean>(false);
     const addMember = useCallback((user: UserProfileType) => {
-        form.addMember({
+        formActions.addMember({
             ...user,
             status: GROUP_MEMBER_STATUS.INVITED,
             type: GROUP_MEMBER_TYPE.NORMAL,
         });
-    }, [form.addMember]);
+    }, [formActions.addMember]);
 
     useEffect(() => {
         if (isNullOrUndefined(wrapperRef.current)) {
@@ -71,7 +73,7 @@ const GroupMembersSearchBox = () => {
     const filteredList = useMemo<UserProfileType[]>(() => {
         if (searchApiInfo.list.length > 0) {
             const duplicate: Record<number, boolean> = {};
-            form.formData.members.forEach((member) => {
+            formData.members.forEach((member) => {
                 if (member.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.NEW) {
                     duplicate[member.userId] = true;
                 }
@@ -81,7 +83,7 @@ const GroupMembersSearchBox = () => {
         }
 
         return [];
-    }, [form.formData, searchApiInfo.list]);
+    }, [formData, searchApiInfo.list]);
 
     const searchInputBoxHandlers = useMemo(() => {
         const set = () => setIsResultDismissed(false);

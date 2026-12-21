@@ -24,7 +24,7 @@ import { createGroup } from "@/server/api";
 import GroupCreateFormContext from "./GroupCreateFormContext";
 
 import type { GroupCreateBasicFormData, GroupCreateEmblemFormData, GroupCreateFlowStepTypes, GroupCreateFormData, GroupCreateMembersFormData } from "@/domains/group/create";
-import type { GroupBasicFormContextType, GroupEmblemFormContextType, GroupMembersContextType } from "@/domains/group/form";
+import type { GroupBasicFormContextType, GroupEmblemFormContextType, GroupFormContextType, GroupMembersFormData } from "@/domains/group/form";
 
 const GROUP_CREATE_FORM_COMPONENTS = {
     [GroupCreateFlowStepByFormType.BASIC]: GroupBasicForm,
@@ -78,7 +78,7 @@ const createEmblemFormData = (ctx: GroupEmblemFormContextType) => {
     };
 };
 
-const createMembersFormData = (ctx: GroupMembersContextType): GroupCreateMembersFormData => {
+const createMembersFormData = (ctx: GroupFormContextType<GroupMembersFormData>): GroupCreateMembersFormData => {
     const { formData } = ctx;
     return formData.members
         .filter(member => member.manipulationType === GROUP_MEMBER_MANIPULATION_TYPES.NEW);
