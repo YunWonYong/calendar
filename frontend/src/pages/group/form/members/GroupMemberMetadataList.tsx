@@ -65,7 +65,7 @@ const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes
     const statusText = GROUP_MEMBER_STATUS_TEXT[locale];
     const { options, changeableMemberStatus } = useMemo(() => {
         const options: SelectBoxOption[] = [];
-        let changeableMemberStatus = true;
+        let changeableMemberStatus = false;
 
         if (checkChangeableMemberStatus(status)) {
             [
