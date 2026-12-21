@@ -84,7 +84,7 @@
     padding: 0.3rem 0.5rem;
 }
 
-.member:focus-within {
+.member[data-select-open="true"] {
     z-index: 1;
 }
 

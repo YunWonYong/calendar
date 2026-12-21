@@ -1,6 +1,6 @@
 
 import type { ReactNode } from "react";
-import { type FC, memo, useMemo } from "react";
+import { type FC, memo, useMemo, useState } from "react";
 
 import Button from "@/components/Button";
 import Container from "@/components/Container";
@@ -71,15 +71,12 @@ const LeaderMember: FC<LeaderMemberProps> = memo(({ memberType, data }) => {
             <article
                 className={ styles.article }
             >
-                <div
-                    className={ styles.member }
-                >
-                    <Member 
-                        data={ data }
-                        isMe={ isCurrentUserGroupLeader }
-                        isCurrentUserGroupLeader={ isCurrentUserGroupLeader }
-                    />
-                </div>
+                <Member 
+                    data={ data }
+                    isMe={ isCurrentUserGroupLeader }
+                    isCurrentUserGroupLeader={ isCurrentUserGroupLeader }
+                    readonly={ true }
+                />
             </article>
         </Section>
     );
@@ -135,11 +132,15 @@ export type MemberListProps = {
 export const MemberList: FC<MemberListProps> = ({ list, readonly }) => {
     const { userInfo } = useAuth();
     const { isCurrentUserGroupLeader } = useGroupMembersForm();
-    const { removeMember } = useGroupMembersAction();
+    const [openedMemberUserId, setOpenedMemberUserId] = useState<number | undefined>();
 
     if (isNullOrUndefined(userInfo)) {
         return;
     }
+
+    const onSelect = (userId: number) => {
+        setOpenedMemberUserId(userId);
+    };
 
     return (
         <Container
@@ -151,35 +152,15 @@ export const MemberList: FC<MemberListProps> = ({ list, readonly }) => {
                 {
                     list.map((member) => {
                         return (
-                            <li
+                            <Member 
                                 key={ member.userId }
-                                className={ styles.member }
-                            >
-                                <Member 
-                                    data={ member }
-                                    isMe={ userInfo.id === member.userId }
-                                    isCurrentUserGroupLeader={ isCurrentUserGroupLeader }
-                                    readonly={ readonly }
-                                />
-                                <div
-                                    className={ styles.buttonBox }
-                                >
-                                    {
-                                        !readonly && isCurrentUserGroupLeader &&
-                                            <Button 
-                                                eventName="GROUP_MEMBER_REMOVE"
-                                                size="small"
-                                                color="red"
-                                                title="삭제"
-                                                onClick={() => {
-                                                    if (removeMember) {
-                                                        removeMember(member.userId);
-                                                    }
-                                                }}
-                                            />
-                                    }
-                                </div>
-                            </li>
+                                data={ member }
+                                isMe={ userInfo.id === member.userId }
+                                isCurrentUserGroupLeader={ isCurrentUserGroupLeader }
+                                readonly={ readonly }
+                                openedMemberUserId={ openedMemberUserId }
+                                onSelect={ onSelect }
+                            />
                         );
                     })
                 }
@@ -219,6 +200,8 @@ type MemberProps = {
     isCurrentUserGroupLeader: boolean;
     isMe: boolean;
     readonly?: boolean;
+    openedMemberUserId?: number;
+    onSelect?: (userId: number) => void;
 };
 
 const makeGroupMemberMetadataProp = <T, > (type: GroupMemberMetaTypes, data: T, disabled: boolean, readonly: boolean) => {
@@ -230,7 +213,8 @@ const makeGroupMemberMetadataProp = <T, > (type: GroupMemberMetaTypes, data: T, 
     };
 };
 
-const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGroupLeader, }) => {
+const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGroupLeader, openedMemberUserId, onSelect }) => {
+    const { removeMember } = useGroupMembersAction();
     const groupMemberProps = useMemo(() => {
         const profile: GroupMemberType = {
             ...data,
@@ -244,7 +228,7 @@ const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGro
                 readonly,
             ),
             [GROUP_MEMBER_PROFILE_META_TYPE.STATUS]: makeGroupMemberMetadataProp(
-                GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+                GROUP_MEMBER_PROFILE_META_TYPE.STATUS,
                 data.status,
                 !isCurrentUserGroupLeader,
                 readonly,
@@ -253,7 +237,7 @@ const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGro
         
         if (data.type !== GROUP_MEMBER_TYPE.LEADER) {
             groupMemberMetadataProps[GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS] = makeGroupMemberMetadataProp(
-                GROUP_MEMBER_PROFILE_META_TYPE.TYPE,
+                GROUP_MEMBER_PROFILE_META_TYPE.FRIENDS,
                 profile.isFriend === true,
                 !isCurrentUserGroupLeader,
                 readonly,
@@ -267,7 +251,35 @@ const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGro
     }, [data, readonly, isCurrentUserGroupLeader]);
     
     return (
-        <GroupMemberProfile { ...groupMemberProps } />
+        <li
+            className={ styles.member }
+            onClick={() => {
+                if (onSelect) {
+                    onSelect(data.userId);
+                }
+            }}
+            data-select-open={ data.userId === openedMemberUserId }
+        >
+            <GroupMemberProfile { ...groupMemberProps } />
+            <div
+                className={ styles.buttonBox }
+            >
+                {
+                    !readonly && isCurrentUserGroupLeader &&
+                        <Button 
+                            eventName="GROUP_MEMBER_REMOVE"
+                            size="small"
+                            color="red"
+                            title="삭제"
+                            onClick={() => {
+                                if (removeMember) {
+                                    removeMember(data.userId);
+                                }
+                            }}
+                        />
+                }
+            </div>
+        </li>
     );
 });
 

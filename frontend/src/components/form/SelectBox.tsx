@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 
-import { trackClickAndPreventDefault } from "@/analytics/button";
+import { trackClick } from "@/analytics/button";
 import { THEME_TYPES } from "@/domains/theme/themeTypes";
 import useTheme from "@/hooks/theme/UseTheme";
 
@@ -110,17 +110,16 @@ const SelectBox = memo((props: SelectBoxProps) => {
         >
             <div
                 role="button"
-                tabIndex={ disabled ? -1 : 0 }
+                tabIndex={disabled || readonly ? -1 : 0}
                 aria-expanded={ isOpen }
                 aria-controls={ containerId }
                 aria-disabled={ disabled }
-                onClick={(event) => {
+                onClick={() => {
                     if (readonly || disabled) {
                         return;
                     }
 
-                    trackClickAndPreventDefault(
-                        event,
+                    trackClick(
                         `${eventSource}_SELECT_BOX_TOGGLE`,
                         () => setIsOpen((isOpen) => !isOpen)
                     );
