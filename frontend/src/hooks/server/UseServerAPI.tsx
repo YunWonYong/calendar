@@ -33,22 +33,23 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
 
         const timeoutMs = params.timeoutMs ?? 30_000;
 
-        if (params.loadingOption && params.loadingOption.isLoading) {
-            isLoading = true;
-            createLoading();
-
-            if (params.loadingOption.delayMs) {
-                const { delayMs } = params.loadingOption;
-                await (new Promise(resolve => { setTimeout(() => { resolve(""); }, delayMs) }));
-            }
-        }
-
         let isDialogOpen = false;
 
         let timeoutId: ReturnType<typeof setTimeout> | undefined = undefined;
 
         try {
             setIsFetch(true);
+
+            if (params.loadingOption && params.loadingOption.isLoading) {
+                isLoading = true;
+                createLoading();
+            }
+
+            if (params.loadingOption && params.loadingOption.delayMs) {
+                isLoading = true;
+                const { delayMs } = params.loadingOption;
+                await (new Promise(resolve => { setTimeout(() => { resolve(""); }, delayMs) }));
+            }
             const { api, errorMotionType } = params;
             const { timeoutId: tid, signal } = getAbortController(timeoutMs);
             timeoutId = tid;

@@ -26,14 +26,10 @@ type ErrorMotionData =
         params: OpenAlertParams;
     };
 
-type UseServerApiLoadingOption = 
-    {
-        isLoading: true;
-        delayMs?: number;
-    } |
-    {
-        isLoading: false;
-    };
+type UseServerApiLoadingOption = {
+    isLoading: boolean;
+    delayMs?: number;
+};
 
 export type UseServerApiParamType<R> = {
     api: (opts: ServerApiClientOptions) => Promise<R | ErrorCodeData>;
