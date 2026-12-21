@@ -50,6 +50,7 @@ const useServerApi = <R, > (params: UseServerApiParamType<R>) => {
                 const { delayMs } = params.loadingOption;
                 await (new Promise(resolve => { setTimeout(() => { resolve(""); }, delayMs) }));
             }
+
             const { api, errorMotionType } = params;
             const { timeoutId: tid, signal } = getAbortController(timeoutMs);
             timeoutId = tid;
