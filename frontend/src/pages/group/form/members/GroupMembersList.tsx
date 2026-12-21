@@ -4,7 +4,7 @@ import { memo, useMemo, useState } from "react";
 
 import Button from "@/components/Button";
 import Container from "@/components/Container";
-import { GROUP_MEMBER_INVALID_MESSAGE_CODE, GROUP_MEMBER_INVALID_MESSAGES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_TYPE, GROUP_MEMBERS_LIST_HEADER_TEXT } from "@/domains/group/member";
+import { GROUP_MEMBER_INVALID_MESSAGE_CODE, GROUP_MEMBER_INVALID_MESSAGES, GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_TYPE, GROUP_MEMBERS_LIST_HEADER_TEXT, GROUP_MEMBERS_LIST_REMOVE_BUTTON_TITLE } from "@/domains/group/member";
 import useAuth from "@/hooks/auth/useAuth";
 import useGroupMembersAction from "@/hooks/group/form/member/UseGroupMembersAction";
 import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
@@ -229,6 +229,7 @@ const makeGroupMemberMetadataProp = <T, > (type: GroupMemberMetaTypes, data: T, 
 };
 
 const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGroupLeader, openedMemberUserId, onSelect }) => {
+    const { locale } = useLocale();
     const { removeMember } = useGroupMembersAction();
     const groupMemberProps = useMemo(() => {
         const profile: GroupMemberType = {
@@ -285,7 +286,7 @@ const Member: FC<MemberProps> = memo(({ data, readonly = false, isCurrentUserGro
                             eventName="GROUP_MEMBER_REMOVE"
                             size="small"
                             color="red"
-                            title="삭제"
+                            title={ GROUP_MEMBERS_LIST_REMOVE_BUTTON_TITLE[locale] }
                             onClick={() => {
                                 if (removeMember) {
                                     removeMember(data.userId);

@@ -248,3 +248,10 @@ export const GROUP_MEMBERS_LIST_HEADER_TEXT: Record<LocaleType, GroupMembersHead
         },
     },
 };
+
+export const GROUP_MEMBERS_LIST_REMOVE_BUTTON_TITLE: Record<LocaleType, string> = {
+    [LOCALE.KR]: "삭제",
+    [LOCALE.EN]: "Delete",
+    [LOCALE.ZH]: "删除",
+    [LOCALE.JP]: "削除",
+};
