@@ -2,7 +2,7 @@ import type { FC, ReactNode } from "react";
 import { useCallback, useMemo } from "react";
 
 import { GROUP_MEMBERS_FORM_ACTIONS } from "@/domains/group/form";
-import { GROUP_MEMBER_ERROR_CODE, GROUP_MEMBER_TYPE, } from "@/domains/group/member";
+import { GROUP_MEMBER_ERROR_CODE, GROUP_MEMBER_TYPE } from "@/domains/group/member";
 import useGroupFormReducer from "@/hooks/group/form/UseGroupFormReducer";
 import { isNullOrUndefined } from "@/lib/validation/validation";
 
@@ -137,7 +137,7 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
         });
     }, [isCurrentUserGroupLeader]);
 
-    const modifyMember = useCallback((member: GroupMemberType) => {
+    const modifyMember = useCallback((changeValueType: "status" | "type", member: GroupMemberType) => {
         if (!isCurrentUserGroupLeader) {
             dispatch({
                 type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
@@ -146,22 +146,26 @@ const GroupMembersFormProvider: FC<GroupMembersFormProviderProps> = ({ children,
             return;
         }
         
-        const maxSubLeaders = groupLeaderPlanBenefit.maxSubLeaders.value;
-        const errorCode = checkAddedMaxMemberCount(state.formData.members, GROUP_MEMBER_TYPE.SUB_LEADER, maxSubLeaders);
-
-        if (errorCode) {
-            dispatch({
-                type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
-                errorCode,
-            });
-            return;
+        if (changeValueType === "type") {
+            const maxCount = member.type === GROUP_MEMBER_TYPE.SUB_LEADER
+                ? groupLeaderPlanBenefit.maxSubLeaders.value
+                : groupLeaderPlanBenefit.maxOwnedGroupMembers.value;
+            const errorCode = checkAddedMaxMemberCount(state.formData.members, member.type, maxCount);
+    
+            if (errorCode) {
+                dispatch({
+                    type: GROUP_MEMBERS_FORM_ACTIONS.SET_ERROR_CODE,
+                    errorCode,
+                });
+                return;
+            }
         }
         
         dispatch({
             type: GROUP_MEMBERS_FORM_ACTIONS.MODIFY_MEMBER,
             data: member
         });
-    }, [state.formData.members, isCurrentUserGroupLeader, groupLeaderPlanBenefit.maxSubLeaders]);
+    }, [state.formData.members, isCurrentUserGroupLeader, groupLeaderPlanBenefit.maxOwnedGroupMembers, groupLeaderPlanBenefit.maxSubLeaders]);
 
     const value = useMemo<GroupMembersContextType>(() => {
         return {

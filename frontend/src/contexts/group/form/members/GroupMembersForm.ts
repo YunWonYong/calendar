@@ -1,3 +1,4 @@
+import { consoleLogger } from "@/analytics/logger/console";
 import { GROUP_MEMBERS_FORM_ACTIONS } from "@/domains/group/form";
 import { GROUP_MEMBER_ERROR_CODE, GROUP_MEMBER_MANIPULATION_TYPES, GROUP_MEMBER_TYPE } from "@/domains/group/member";
 import { isNullOrUndefined } from "@/lib/validation/validation";
@@ -222,7 +223,8 @@ const removeMember = (state: GroupMembersFormState, memberUserId: number) => {
 const modifyMember = (state: GroupMembersFormState, member: GroupMemberType) => {
     let formData = state.formData;
     const oldMember = getFormDataMember(formData.members, member.userId);
-    
+    consoleLogger.debug(`GroupMembersForm-modifyMember \n\torigin: ${JSON.stringify(oldMember)}\n\tmember: ${JSON.stringify(member)}`);
+
     if (isNullOrUndefined(oldMember) ) {
         return {
             ...state,

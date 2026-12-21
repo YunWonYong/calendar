@@ -195,7 +195,7 @@ export type GroupMembersFormState = {
 export type GroupMembersContextType = {
     addMember: (member: GroupMemberType) => void;
     removeMember: (userId: number) => void;
-    modifyMember: (member: GroupMemberType) => void;
+    modifyMember: (changeValueType: "status" | "type", member: GroupMemberType) => void;
 } & GroupFormContextType<GroupMembersFormData>;
 
 export type GroupMembersUIData = {

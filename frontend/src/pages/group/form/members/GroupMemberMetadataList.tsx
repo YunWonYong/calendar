@@ -1,9 +1,11 @@
 import type { FC } from "react";
-import { memo, useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 
+import { consoleLogger } from "@/analytics/logger/console";
 import SelectBox from "@/components/form/SelectBox";
 import Image from "@/components/Image";
 import { GROUP_MEMBER_PROFILE_META_TYPE, GROUP_MEMBER_STATUS, GROUP_MEMBER_STATUS_TEXT, GROUP_MEMBER_TYPE, GROUP_MEMBER_TYPE_TEXT } from "@/domains/group/member";
+import useGroupMembersAction from "@/hooks/group/form/member/UseGroupMembersAction";
 import useLocale from "@/hooks/locale/useLocale";
 
 import styles from "./GroupMemberMetadataList.module.css";
@@ -54,6 +56,10 @@ type DefaultProps = {
     disabled: boolean;
 };
 
+const validationMemberStatus = (optionValue: string | number): optionValue is GroupMemberStatusTypes => {
+    return Object.hasOwn(GROUP_MEMBER_STATUS, optionValue);
+};
+
 const checkChangeableMemberStatus = (status: GroupMemberStatusTypes) => {
     return GROUP_MEMBER_STATUS.JOINED  === status ||
         GROUP_MEMBER_STATUS.READ_ONLY  === status ||
@@ -62,6 +68,7 @@ const checkChangeableMemberStatus = (status: GroupMemberStatusTypes) => {
 };
 
 const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes; locale: LocaleType; } & DefaultProps> = memo(({ userId, status, locale, readonly, disabled }) => {
+    const { modifyMemberStatus } = useGroupMembersAction();
     const statusText = GROUP_MEMBER_STATUS_TEXT[locale];
     const { options, changeableMemberStatus } = useMemo(() => {
         const options: SelectBoxOption[] = [];
@@ -85,13 +92,36 @@ const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes
             options,
             changeableMemberStatus,
         };
+        // const options: SelectBoxOption[] = [];
+        // const changeableMemberStatus = true;
+        // [
+        //     GROUP_MEMBER_STATUS.JOINED,
+        //     GROUP_MEMBER_STATUS.BANNED,
+        //     GROUP_MEMBER_STATUS.KICKED,
+        //     GROUP_MEMBER_STATUS.LEFT,
+        //     GROUP_MEMBER_STATUS.PENDING,
+        //     GROUP_MEMBER_STATUS.READ_ONLY,
+        //     GROUP_MEMBER_STATUS.INVITED
+        // ].forEach(status => {
+        //     options.push({ label: statusText[status], value: status, });
+        // });
+
+        // return {
+        //     options,
+        //     changeableMemberStatus,
+        // };
     }, [status, statusText]);
 
+    const onSelect = useCallback((optionValue: string | number) => {
+        if (validationMemberStatus(optionValue) && optionValue !== status) {
+            modifyMemberStatus(userId, optionValue);
+        }
+    }, [modifyMemberStatus, userId, status]);
     return (
         <SelectBox 
             id={ `GROUP_MEMBER_STATUS_${userId}` }
             eventSource="GROUP_MEMBER_STATUS"
-            onSelect={() => {}}
+            onSelect={ onSelect }
             value={ status }
             options={ options }
             readonly={ disabled || readonly || !changeableMemberStatus }
@@ -101,7 +131,12 @@ const GroupMemberStatusList: FC<{ userId: number; status: GroupMemberStatusTypes
     );
 });
 
+const validationMemberType = (optionValue: string | number): optionValue is GroupMemberTypes => {
+    return Object.values(GROUP_MEMBER_TYPE).filter(type => type === optionValue).length > 0;
+};
+
 const GroupMemberTypeList: FC<{ userId: number; type: GroupMemberTypes; locale: LocaleType; } & DefaultProps> = memo(({ userId, type, locale, readonly, disabled }) => {
+    const { modifyMemberType } = useGroupMembersAction();
     const typeText = GROUP_MEMBER_TYPE_TEXT[locale];
     const { options, changeableMemberType } = useMemo(() => {
         const options: SelectBoxOption[] = [];
@@ -124,11 +159,19 @@ const GroupMemberTypeList: FC<{ userId: number; type: GroupMemberTypes; locale: 
             changeableMemberType,
         };
     }, [type, typeText]);
+
+    const onSelect = useCallback((optionValue: string | number) => {
+        consoleLogger.debug("GroupMemberTypeList-onSelect optionValue: ", optionValue, " propValue: ", type);
+
+        if (validationMemberType(optionValue) && optionValue !== type) {
+            modifyMemberType(userId, optionValue);
+        }
+    }, [modifyMemberType, userId, type]);
     return (
         <SelectBox
             id={ `GROUP_MEMBER_TYPE_${userId}` }
             eventSource="GROUP_MEMBER_TYPE"
-            onSelect={() => {}}
+            onSelect={ onSelect }
             value={ type }
             options={ options }
             readonly={ disabled || readonly || !changeableMemberType }
