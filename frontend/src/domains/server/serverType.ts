@@ -56,6 +56,11 @@ export type ServerApiClientAuthTokenRefreshFailResult = {
     errorCode: string;
 };
 
+export type GroupCreateResponseBody = {
+    groupId: number;
+    tag: string;
+};
+
 export const API_TIMEOUT_ERROR_CODE = "TIMEOUT_SERVER_API";
 export const REFRESH_TOKEN_API_TIMEOUT_ERROR_CODE = "TIMEOUT_REFRESH_ACCESS_TOKEN_API";
 export type ServerApiClientOptions = {

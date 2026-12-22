@@ -11,8 +11,7 @@ const GroupCreateFormArticle = () => {
         >
             <Container>
                 {
-                    FormComponent && 
-                        <FormComponent />
+                    FormComponent
                 }
             </Container>
         </article>

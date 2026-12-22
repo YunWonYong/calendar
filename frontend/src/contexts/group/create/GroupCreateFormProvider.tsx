@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { consoleLogger } from "@/analytics/logger/console";
 import { getGroupEmblemId } from "@/components/group/GroupEmblem";
 import { ALERT_DIALOG_TYPE } from "@/domains/dialog/alert/alertDialog";
 import { DEFAULT_GROUP_CREATE_FORM_DATA, GroupCreateFlowStepByFormType } from "@/domains/group/create";
@@ -15,6 +16,7 @@ import useGroupMembersForm from "@/hooks/group/form/member/UseGroupMembersForm";
 import useServerApi from "@/hooks/server/UseServerAPI";
 import GroupCreateConfirmAlertDialogContent from "@/pages/group/create/components/GroupCreateConfirmAlertDialogContent";
 import GroupCreateErrorAlertDialogContent from "@/pages/group/create/components/GroupCreateErrorAlertDialogContent";
+import GroupCreateResult from "@/pages/group/create/components/GroupCreateResult";
 import GroupPreviewForm from "@/pages/group/create/components/GroupPreviewForm";
 import GroupBasicForm from "@/pages/group/form/basic/GroupBasicForm";
 import GroupEmblemForm from "@/pages/group/form/emblem/GroupEmblemForm";
@@ -27,10 +29,10 @@ import type { GroupCreateBasicFormData, GroupCreateEmblemFormData, GroupCreateFl
 import type { GroupBasicFormContextType, GroupEmblemFormContextType, GroupFormContextType, GroupMembersFormData } from "@/domains/group/form";
 
 const GROUP_CREATE_FORM_COMPONENTS = {
-    [GroupCreateFlowStepByFormType.BASIC]: GroupBasicForm,
-    [GroupCreateFlowStepByFormType.EMBLEM]: GroupEmblemForm,
-    [GroupCreateFlowStepByFormType.MEMBERS]: GroupMembersForm,
-    [GroupCreateFlowStepByFormType.REVIEW]: GroupPreviewForm
+    [GroupCreateFlowStepByFormType.BASIC]: <GroupBasicForm />,
+    [GroupCreateFlowStepByFormType.EMBLEM]: <GroupEmblemForm />,
+    [GroupCreateFlowStepByFormType.MEMBERS]: <GroupMembersForm />,
+    [GroupCreateFlowStepByFormType.REVIEW]: <GroupPreviewForm />
 
 } satisfies Partial<Record<GroupCreateFlowStepTypes, ComponentType>>;
 
@@ -153,7 +155,8 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
     const emblemFormCtx = useGroupEmblemForm();
     const membersFormCtx = useGroupMembersForm();
     const [formData, setFormData] = useState<GroupCreateFormData>(DEFAULT_GROUP_CREATE_FORM_DATA);
-    const { steps: { current } } = useGroupCreateFlow();
+    const [createdGroupData, setCreatedGroupData] = useState<{ groupId: number; tag: string; }>();
+    const { steps: { current }, moveNext } = useGroupCreateFlow();
     useEffect(() => {
         if (current !== GroupCreateFlowStepByFormType.REVIEW)  {
             return;
@@ -165,12 +168,18 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
             [GROUP_FORM_TYPE.MEMBERS]: createMembersFormData(membersFormCtx)
         });
     }, [current, basicFormCtx, emblemFormCtx, membersFormCtx]);
-    const FormComponent = useMemo<ComponentType | null>(() => {
+    const FormComponent = useMemo<ReactNode | null>(() => {
+        if (current === GroupCreateFlowStepByFormType.RESULT && createdGroupData) {
+            return <GroupCreateResult { ...createdGroupData } />
+        }
+
         return GROUP_CREATE_FORM_COMPONENTS[current] || null;
     }, [current]);
 
     const isValidFormData = useMemo(() => {
         switch (current) {
+            case GroupCreateFlowStepByFormType.RESULT:
+                return true;
             case GroupCreateFlowStepByFormType.BASIC:
                 return basicFormCtx.isValidFormData();
             case GroupCreateFlowStepByFormType.EMBLEM:
@@ -229,9 +238,15 @@ const GroupCreateFormProvider = ({ children }: { children: ReactNode; }) => {
             return;
         }
 
-        await call();
+        const responseData = await call();
 
-    }, [current, isValidFormData, isFetch, call, closeAlert]);
+        if (responseData.isSuccess) {
+            consoleLogger.debug("GroupCreateFormProvider-confirm", responseData);
+            setCreatedGroupData(responseData.data);
+            moveNext();
+        }
+
+    }, [current, moveNext, isValidFormData, isFetch, call, closeAlert]);
 
     const submit = async () => {
         if (isFetch) {

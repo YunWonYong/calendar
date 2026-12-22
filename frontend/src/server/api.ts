@@ -4,7 +4,7 @@ import { isNullOrUndefined } from "@/lib/validation/validation";
 import serverApiClient from "./client";
 
 import type { PlansResponseBody } from "@/domains/plan/planResponseBodyType";
-import type { AuthenticateApiParameterType, ServerApiClientOptions } from "@/domains/server/serverType";
+import type { AuthenticateApiParameterType, GroupCreateResponseBody, ServerApiClientOptions } from "@/domains/server/serverType";
 import type { UsersResponseBody } from "@/domains/user/userType";
 import type { UserProfileSearchType } from "@/domains/user/useUserProfileSearchType";
 
@@ -33,7 +33,7 @@ export const fetchPlans = async (opts?: ServerApiClientOptions) => {
 };
 
 export const createGroup = async (body: FormData, opts?: ServerApiClientOptions) => {
-    return await serverApiClient.authCall(
+    return await serverApiClient.authCall<FormData, GroupCreateResponseBody>(
         METHODS.POST,
         "/groups",
         body,

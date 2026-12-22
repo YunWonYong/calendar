@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ReactNode } from "react";
 
 import { LOCALE } from "../locale/locale";
 import { PLANS } from "../plan/planType";
@@ -134,7 +134,7 @@ export const DEFAULT_GROUP_CREATE_FORM_DATA: GroupCreateFormData = {
 };
 
 export type GroupCreateFormContextType = {
-    FormComponent: ComponentType | null;
+    FormComponent: ReactNode | null;
     formData: GroupCreateFormData;
     submit: () => Promise<void>;
     isValidFormData: boolean;
