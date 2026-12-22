@@ -224,3 +224,44 @@ export const GROUP_CREATE_CONFIRM_TEXT: Record<LocaleType, string> = {
     [LOCALE.ZH]: "确定要创建群组吗？",
     [LOCALE.JP]: "グループを作成しますか？",
 };
+
+type GroupCreateResultButtonText = {
+    lobby: string;
+    calendar: string;
+};
+
+type GroupCreateResultPageText = {
+    header: string;
+    button: GroupCreateResultButtonText;
+};
+
+export const GROUP_CREATE_RESULT_PAGE_TEXT: Record<LocaleType, GroupCreateResultPageText> = {
+    [LOCALE.KR]: {
+        header: "그룹이 생성되었습니다.",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.KR].LOBBY,
+            calendar: "캘린더로 이동",
+        },
+    },
+    [LOCALE.EN]: {
+        header: "Group Created Successfully!",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.EN].LOBBY,
+            calendar: "Go to Calendar",
+        },
+    },
+    [LOCALE.ZH]: {
+        header: "群组创建成功！",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.ZH].LOBBY,
+            calendar: "前往日历",
+        },
+    },
+    [LOCALE.JP]: {
+        header: "グループを作成しました！",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.JP].LOBBY,
+            calendar: "カレンダーへ",
+        },
+    }
+};
