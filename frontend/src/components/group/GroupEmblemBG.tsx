@@ -6,7 +6,7 @@ import styles from "./GroupEmblemBG.module.css";
 
 import type { BGId } from "@/domains/group/emblemBg";
 
-const GroupEmblemBG: FC<{ bgId: BGId; size?: number; children?: ReactNode; }> = ({ bgId, size, children }) => {
+const GroupEmblemBG: FC<{ bgId: BGId; size?: number; bgClassName?: string; children?: ReactNode; }> = ({ bgId, size, bgClassName = "", children }) => {
     const { background, color } = BG_THEMES[bgId];
     const style: CSSProperties = {
         background,
@@ -24,7 +24,7 @@ const GroupEmblemBG: FC<{ bgId: BGId; size?: number; children?: ReactNode; }> = 
     return (
         <div
             id={ bgId }
-            className={ styles.emblem }
+            className={ `${styles.emblem} ${bgClassName}` }
             style={ style }
         >
             {
