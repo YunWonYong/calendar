@@ -2,16 +2,16 @@ import type { FC, MouseEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { trackClickAndPreventDefault } from "@/analytics/button";
-import { LOCALE_LABEL_DATAS } from "@/domains/locale/locale";
+import { LOCALE_DROP_BOX_DISPLAY_MODE, LOCALE_LABEL_DATAS } from "@/domains/locale/locale";
 import useLocale from "@/hooks/locale/useLocale";
 
 import styles from "./LocaleDropBox.module.css";
 
-import type { LocaleLabelType, LocaleType } from "@/domains/locale/locale";
+import type { LocaleDropBoxDisplayMode, LocaleDropBoxProps, LocaleLabelType, LocaleType } from "@/domains/locale/locale";
 
 type ChangeLocaleHandlerType = (event: MouseEvent<HTMLLIElement>, localeType: LocaleType) => void;
 
-const LocaleDropBox: FC<{ eventSource: string; }> = ({ eventSource }) => {
+const LocaleDropBox: FC<LocaleDropBoxProps> = ({ eventSource, displayMode = LOCALE_DROP_BOX_DISPLAY_MODE.BAR }) => {
     const { locale, otherLocaleList, changeLocale } = useLocale();
     const [ isDrop, setIsDrop ] = useState<boolean>(false);
     const localeDropBoxWrapRef = useRef<HTMLDivElement>(null);
@@ -74,26 +74,63 @@ const LocaleDropBox: FC<{ eventSource: string; }> = ({ eventSource }) => {
             className={ styles.localeDropBoxWrap }
             onMouseLeave={() => setIsDrop(false)}
         >
-            <div
-                className={ styles.selectedLocaleBox }
-                onClick={(event) => toggleDropBox(event)}
-            >
-                <LanguageIcon />
-                <LocaleLabel 
-                    labelData={LOCALE_LABEL_DATAS[locale]} 
-                    wrapClassName={ styles.selectedLocaleLabelWrap }
-                />
-            </div>
             <DropBox 
+                locale={ locale }
+                displayMode={ displayMode }
                 otherLocaleList={ otherLocaleList }
-                changeLocaleHandler={ changeLocaleHandler }
                 isDrop={ isDrop }
+                toggleDropBox={ toggleDropBox }
+                changeLocaleHandler={ changeLocaleHandler }
             />
         </div>
     );
 };
 
-const DropBox: FC<{ isDrop: boolean; otherLocaleList: LocaleType[]; changeLocaleHandler: ChangeLocaleHandlerType; }> = ({ isDrop, otherLocaleList, changeLocaleHandler }) => {
+type DropBoxProps = {
+    locale: LocaleType;
+    displayMode: LocaleDropBoxDisplayMode;
+    otherLocaleList: LocaleType[];
+    isDrop: boolean;
+    toggleDropBox: (event: MouseEvent<HTMLDivElement>) => void;
+    changeLocaleHandler: ChangeLocaleHandlerType;
+};
+
+const DropBox: FC<DropBoxProps> = ({ locale, displayMode, otherLocaleList, isDrop, toggleDropBox, changeLocaleHandler }) => {
+    return (
+        <>
+            <div
+                className={ styles.selectedLocaleBox }
+                data-display-mode={ displayMode }
+                onClick={(event) => toggleDropBox(event)}
+            >
+                {
+                    displayMode === LOCALE_DROP_BOX_DISPLAY_MODE.BAR &&
+                        <LanguageIcon />
+                }
+                <LocaleLabel 
+                    labelData={LOCALE_LABEL_DATAS[locale]}
+                    displayMode={ displayMode } 
+                    wrapClassName={ styles.selectedLocaleLabelWrap }
+                />
+            </div>
+            <LocaleOptionList 
+                displayMode={ displayMode }
+                otherLocaleList={ otherLocaleList }
+                changeLocaleHandler={ changeLocaleHandler }
+                isDrop={ isDrop }
+            />
+        </>
+    );
+};
+
+type LocaleOptionListProps = {
+    displayMode: LocaleDropBoxDisplayMode;
+    otherLocaleList: LocaleType[];
+    isDrop: boolean;
+    changeLocaleHandler: ChangeLocaleHandlerType;
+};
+
+const LocaleOptionList: FC<LocaleOptionListProps> = ({ displayMode, isDrop, otherLocaleList, changeLocaleHandler }) => {
     return (
         <ul
             className={styles.localeDropBox}
@@ -101,6 +138,7 @@ const DropBox: FC<{ isDrop: boolean; otherLocaleList: LocaleType[]; changeLocale
             role="listbox"
             aria-label="언어 선택"
             aria-hidden={!isDrop}
+            data-display-mode={ displayMode }
         >
             {
                 otherLocaleList.map(localeType => {
@@ -117,6 +155,7 @@ const DropBox: FC<{ isDrop: boolean; otherLocaleList: LocaleType[]; changeLocale
                         >
                             <LocaleLabel 
                                 labelData={localeLabelData} 
+                                displayMode={ displayMode }
                                 wrapClassName={ styles.localeLabelWrap }
                             />
                         </li>
@@ -127,21 +166,32 @@ const DropBox: FC<{ isDrop: boolean; otherLocaleList: LocaleType[]; changeLocale
     );
 };
 
-const LocaleLabel: FC<{ labelData: LocaleLabelType; wrapClassName?: string; }> = ({ labelData, wrapClassName }) => {
+type LocaleLabelProps = {
+    labelData: LocaleLabelType; 
+    displayMode: LocaleDropBoxDisplayMode;
+    wrapClassName?: string;
+};
+
+const LocaleLabel: FC<LocaleLabelProps> = ({ labelData, displayMode, wrapClassName }) => {
     const { label, code } = labelData;
     return (
         <div
             className={ wrapClassName }
+            data-display-mode={ displayMode }
         >
-            <span
-                className={ styles.localeLabel }
-            >
-                {
-                    label
-                }
-            </span>
+            {
+                displayMode === LOCALE_DROP_BOX_DISPLAY_MODE.BAR &&
+                    <span
+                        className={ styles.localeLabel }
+                    >
+                        {
+                            label
+                        }
+                    </span>
+            }
             <span
                 className={ styles.localeCode }
+                data-display-mode={ displayMode }
             >
                 {
                     code

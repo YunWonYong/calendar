@@ -1,3 +1,9 @@
+.basic_form_wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
 .radio_button_box_wrap {
     width: 100%;
     box-sizing: border-box;
@@ -13,10 +19,10 @@
 
 .radio_button_box_title {
     display: block;
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 0.875rem;
     font-weight: 600;
-    line-height: 20px;
-    color: var(--text-color);
+    line-height: 1.4;
 }
 
 .visibility_info_box {
@@ -34,6 +40,7 @@
 
 .plan_id_radio_button_info_text {
     font-size: 0.8rem;
+    color: var(--black-color);
 }
 
 .plan_id_radio_button_info_description {
@@ -49,7 +56,6 @@
 .radio_button_box {
     width: 100%;
     display: flex;
-    gap: 1rem;
     align-items: center;
     justify-content: flex-start;
 
@@ -58,30 +64,20 @@
 }
 
 .radio_button_label {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    width: 5rem;
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 600;
     color: var(--text-color);
-}
-
-.radio_button_label.full {
-    width: auto;
-}
-
-.radio_button_label.disable {
-    color: var(--text-color-muted);
+    min-width: 100px;
 }
 
 @media (max-width: 640px) {
-    .radio_button_box {
-        gap: 0.3rem;
+    .basic_form_wrap  {
+        gap: 0.6rem;
+    }
+
+    .radio_button_box_wrap {
+        padding-top: 1rem;
     }
 
     .radio_button_label {
-        width: 4rem;
+        min-width: 70px;
     }
 }

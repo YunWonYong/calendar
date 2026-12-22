@@ -8,6 +8,7 @@ import ThemeProvider from "./contexts/theme/ThemeProvider";
 import useAuth from "./hooks/auth/useAuth";
 
 import "./styles/theme.css";
+import "./styles/typography.css";
 
 const AutoLoginOverlayWrap = () => {
     const { isLoading } = useAuth();

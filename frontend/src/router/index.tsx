@@ -7,6 +7,7 @@ import NotFoundPage from "@/not-found/NotFoundPage";
 
 import LandingRoutes from "./LandingRoute";
 import LoginRoutes from "./LoginRoute";
+import PlanRoutes from "./PlanRoute";
 import ProtectedRoutes from "./ProtectedRoutes";
 
 const routes: RouteObject[] = [
@@ -20,6 +21,7 @@ const routes: RouteObject[] = [
             ...ProtectedRoutes,
             ...LoginRoutes,
             ...LandingRoutes,
+            ...PlanRoutes,
             {
                 path: "*",
                 element: <NotFoundPage />,

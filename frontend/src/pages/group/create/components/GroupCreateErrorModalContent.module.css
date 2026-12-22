@@ -1,0 +1,12 @@
+.wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.footer {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}

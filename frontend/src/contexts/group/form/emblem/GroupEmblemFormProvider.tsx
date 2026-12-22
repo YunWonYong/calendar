@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 import { useMemo } from "react";
 
 import { GROUP_EMBLEM_FORM_ACTIONS, GROUP_EMBLEM_TYPE } from "@/domains/group/form";
@@ -7,9 +7,14 @@ import useGroupFormReducer from "@/hooks/group/form/UseGroupFormReducer";
 import { getDefaultState, reducer } from "./GroupEmblemForm";
 import GroupEmblemFormContext from "./GroupEmblemFormContext";
 
-import type { GroupEmblemFormContextType, GroupEmblemFormData, GroupEmblemFormState } from "@/domains/group/form";
+import type { GroupEmblemFormContextType, GroupEmblemFormData, GroupEmblemFormState, GroupFormProviderCommonProps } from "@/domains/group/form";
 
-const GroupEmblemFormProvider = ({ children, formData }: { children: ReactNode; formData?: GroupEmblemFormData; }) => {
+type GroupEmblemFormProviderProps = {
+    children: ReactNode; 
+    formData?: GroupEmblemFormData;
+} & GroupFormProviderCommonProps;
+
+const GroupEmblemFormProvider: FC<GroupEmblemFormProviderProps> = ({ children, formData, isCurrentUserGroupLeader, }) => {
     const [state, dispatch] = useGroupFormReducer<GroupEmblemFormState>(
         getDefaultState(formData),
         reducer
@@ -41,8 +46,9 @@ const GroupEmblemFormProvider = ({ children, formData }: { children: ReactNode; 
             },
             isValidFormData: () => state.isValid,
             currentEmblemType: state.currentEmblemType,
+            isCurrentUserGroupLeader,
         };
-    }, [state]);
+    }, [state, isCurrentUserGroupLeader]);
     return (
         <GroupEmblemFormContext.Provider
             value={ value }

@@ -22,9 +22,29 @@
             },
         },
         {
-            "label": "frontend dev force",
+            "label": "frontend dev npm ci",
             "type": "shell",
-            "command": "./scripts/dev-start.sh --clean",
+            "command": "./scripts/dev-start.sh --install",
+            "isBackground": true,
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": {
+                "owner": "custom",
+                "pattern": {
+                    "regexp": ".*"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "Starting Frontend",
+                    "endsPattern": "compiled successfully|webpack compiled"
+                }
+            },
+        },
+        {
+            "label": "frontend dev force npm ci",
+            "type": "shell",
+            "command": "./scripts/dev-start.sh --install --clean",
             "isBackground": true,
             "options": {
                 "cwd": "${workspaceFolder}"

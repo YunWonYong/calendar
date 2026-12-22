@@ -1,5 +1,5 @@
-import GroupMembersSearchBox from "./GroupMemberSearchBox";
 import GroupMembersList from "./GroupMembersList";
+import GroupMembersSearchBox from "./GroupMembersSearchBox";
 
 import styles from "./GroupMembersForm.module.css";
 

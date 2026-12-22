@@ -59,15 +59,17 @@ const GroupCreateStepItem: FC<{ formType: GroupFormTypes, title: string; }> = ({
                     : "success"
             }
         >
-            <Image
-                src={icon}
-                alt={`${formType} icon`}
-                className={ styles.groupCreateStepIcon}
-            />
+            <div>
+                <Image
+                    src={icon}
+                    alt={`${formType} icon`}
+                    className={ styles.groupCreateStepIcon}
+                />
+            </div>
 
-            <span className={ styles.groupCreateStepTitle}>
+            <h6 className={ styles.groupCreateStepTitle}>
                 {title}
-            </span>
+            </h6>
         </li>
     );
 };

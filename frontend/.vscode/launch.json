@@ -12,11 +12,20 @@
         },
         {
             "type": "chrome",
-            "name": "calendar frontend (local) force",
+            "name": "calendar frontend (local) npm ci",
             "request": "launch",
             "url": "http://localhost:3001",
             "webRoot": "${workspaceFolder}",
-            "preLaunchTask": "frontend dev force",
+            "preLaunchTask": "frontend dev npm ci",
+            "sourceMaps": true 
+        },
+        {
+            "type": "chrome",
+            "name": "calendar frontend (local) npm ci force",
+            "request": "launch",
+            "url": "http://localhost:3001",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "frontend dev force npm ci",
             "sourceMaps": true,
         },
         {

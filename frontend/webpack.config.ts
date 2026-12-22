@@ -88,6 +88,13 @@ const config: Configuration = {
                     filename: "assets/images/[name].[hash:8][ext][query]",
                 },
             },
+            {
+                test: /\.(woff2?|eot|ttf|otf)$/i,
+                type: "asset/resource",
+                generator: {
+                    filename: "assets/fonts/[name].[contenthash][ext]"
+                },
+            }
         ],
     },
     resolve: {
@@ -123,6 +130,7 @@ if (envConfig.webpackBuildMode === "development" && !isProduction) {
         port: envConfig.devServerPort,
         hot: true,
         historyApiFallback: true,
+        host: "0.0.0.0"
         // open: true,
     };
 

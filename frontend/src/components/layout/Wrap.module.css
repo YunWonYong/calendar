@@ -1,0 +1,22 @@
+.wrap {
+    --wrap-max-width: 1200px;
+    width: 100%;
+    max-width: var(--wrap-max-width);
+    min-height: 100vh;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .wrap {
+        --wrap-max-width: 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 390px) {
+    .wrap {
+        --wrap-max-width: 100%;
+        max-width: 100%;
+    }
+}

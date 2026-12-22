@@ -1,0 +1,60 @@
+.wrap {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
+    padding: 0 0.2rem;
+    border-radius: 5px;
+}
+
+.selected_label_box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.label {
+    flex: 1;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.arrow_icon {
+    font-size: 0.5rem;
+}
+
+.container {
+    position: absolute;
+    top: calc(100% + 0.2rem);
+    left: 0;
+    z-index: 10;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    box-sizing: border-box;
+    width: 100%;
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background-color: var(--bg-color);
+}
+
+.option {
+    box-sizing: border-box;
+    padding-bottom: 2px;
+    text-align: center;
+}
+
+.option:not(:last-child) {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.option:hover {
+    cursor: pointer;
+}

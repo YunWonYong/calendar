@@ -37,3 +37,14 @@ export type LocaleContextType = {
     otherLocaleList: LocaleType[];
     changeLocale: (locale: LocaleType) => void;
 };
+
+export const LOCALE_DROP_BOX_DISPLAY_MODE = {
+    CYCLE: "cycle",
+    BAR: "bar",
+} as const;
+
+export type LocaleDropBoxDisplayMode = typeof LOCALE_DROP_BOX_DISPLAY_MODE[keyof typeof LOCALE_DROP_BOX_DISPLAY_MODE];
+export type LocaleDropBoxProps = {
+    eventSource: string;
+    displayMode?: LocaleDropBoxDisplayMode;
+};

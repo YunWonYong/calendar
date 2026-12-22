@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ReactNode } from "react";
 
 import { LOCALE } from "../locale/locale";
 import { PLANS } from "../plan/planType";
@@ -11,6 +11,7 @@ import type { PlanTypeIds } from "../plan/planType";
 
 import type { GroupBasicFormChangeNameTypes, GroupBasicFormSelectPlanIdTypes, GroupFormBasicPlanBenefitType, GroupFormTypes } from "./form";
 import type { GroupVisibilityTypes } from "./group";
+import type { GroupMemberType } from "./member";
 
 export const GROUP_CREATE_HEADER_TITLES: Record<LocaleType, string> = {
     [LOCALE.KR]: "그룹 생성",
@@ -82,6 +83,8 @@ export type GroupCreateBasicFormData = {
     visibilityType: GroupCreateBasicVisibilityTypeFormData;
 };
 
+export type GroupCreateMembersFormData = GroupMemberType[];
+
 export type GroupCreateEmblemFormData = 
     {
         type: "normal";
@@ -95,6 +98,7 @@ export type GroupCreateEmblemFormData =
 export type GroupCreateFormData = {
     [GROUP_FORM_TYPE.BASIC]: GroupCreateBasicFormData;
     [GROUP_FORM_TYPE.EMBLEM]: GroupCreateEmblemFormData;
+    [GROUP_FORM_TYPE.MEMBERS]: GroupCreateMembersFormData;
 };
 
 export const DEFAULT_GROUP_CREATE_FORM_DATA: GroupCreateFormData = {
@@ -126,13 +130,16 @@ export const DEFAULT_GROUP_CREATE_FORM_DATA: GroupCreateFormData = {
         type: "normal",
         id: "bg-01@_@icon-16"
     },
+    [GROUP_FORM_TYPE.MEMBERS]: [],
 };
 
 export type GroupCreateFormContextType = {
-    FormComponent: ComponentType | null;
+    FormComponent: ReactNode | null;
     formData: GroupCreateFormData;
     submit: () => Promise<void>;
     isValidFormData: boolean;
+    setHasReachedLastArticle: () => void;
+    confirm: (isConfired: boolean) => void;
 };
 
 export const GROUP_CREATE_STEP_BUTTON_TITLE = {
@@ -209,3 +216,52 @@ export const GROUP_CREATE_STEP_BUTTON_TITLE = {
         [GROUP_CREATE_STEP_BUTTON_TYPE.SUBMIT]: "グループ作成",
     },
 } as const;
+
+
+export const GROUP_CREATE_CONFIRM_TEXT: Record<LocaleType, string> = {
+    [LOCALE.KR]: "그룹을 생성하시겠습니까?",
+    [LOCALE.EN]: "Would you like to create the group?",
+    [LOCALE.ZH]: "确定要创建群组吗？",
+    [LOCALE.JP]: "グループを作成しますか？",
+};
+
+type GroupCreateResultButtonText = {
+    lobby: string;
+    calendar: string;
+};
+
+type GroupCreateResultPageText = {
+    header: string;
+    button: GroupCreateResultButtonText;
+};
+
+export const GROUP_CREATE_RESULT_PAGE_TEXT: Record<LocaleType, GroupCreateResultPageText> = {
+    [LOCALE.KR]: {
+        header: "그룹이 생성되었습니다.",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.KR].LOBBY,
+            calendar: "캘린더로 이동",
+        },
+    },
+    [LOCALE.EN]: {
+        header: "Group Created Successfully!",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.EN].LOBBY,
+            calendar: "Go to Calendar",
+        },
+    },
+    [LOCALE.ZH]: {
+        header: "群组创建成功！",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.ZH].LOBBY,
+            calendar: "前往日历",
+        },
+    },
+    [LOCALE.JP]: {
+        header: "グループを作成しました！",
+        button: {
+            lobby: GROUP_CREATE_STEP_BUTTON_TITLE[LOCALE.JP].LOBBY,
+            calendar: "カレンダーへ",
+        },
+    }
+};

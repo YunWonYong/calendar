@@ -21,10 +21,12 @@ import type { LocaleType } from "@/domains/locale/locale";
 import type { PlanTypeIds } from "@/domains/plan/planType";
 
 const GroupBasicRadioForm = () => {
-    const userInfo = useUserInfo();
+    const { userInfo } = useUserInfo();
     const { maxOwnedGroupMemberPlanId, maxSubLeaderPlanId, visibilityType } = useGroupBasicRadioForm();
     return (
-        <article>
+        <article
+            className={ styles.basicFormWrap }
+        >
             <GroupBasicPlanIdRadioButtonForm
                 mode={ GROUP_FORM_MODE.EDIT }
                 userPlanId={ userInfo.planId }
@@ -255,13 +257,13 @@ const RadioButtonBox: FC<RadioButtonBoxProps> = ({ title, list, informationButto
             <div
                 className={ styles.radioButtonBoxTitleWrap }
             >
-                <h3
+                <span
                     className={ styles.radioButtonBoxTitle }
                 >
                     {
                         title 
                     }
-                </h3>
+                </span>
                 {
                     informationButton &&
                         <InformationButtonBox>

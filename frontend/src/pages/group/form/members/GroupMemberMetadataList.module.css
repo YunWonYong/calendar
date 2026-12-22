@@ -1,0 +1,31 @@
+.wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.friend_badge_wrap {
+    height: 28px;
+}
+
+.friend_badge {
+    width: 100%;
+    height: 100%;
+}
+
+.member_status_select_box_wrap {
+    min-width: 110px;
+}
+
+.member_status_select_box_container {
+    height: 90px;
+}
+
+.member_type_select_box_wrap {
+    min-width: 100px;
+}
+
+.member_type_select_box_container {
+    max-height: 150px;
+    min-height: 30px;
+}

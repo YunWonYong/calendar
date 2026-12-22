@@ -1,0 +1,57 @@
+.wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.header {
+    box-sizing: border-box;
+    padding: 5rem 0 2rem;
+}
+
+.inner {
+    width: 80%;
+    /* height: 80%; */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    gap: 0.5rem;
+}
+
+.emblem_box {
+    box-sizing: border-box;
+    padding: 1rem 0.5rem;
+}
+
+.custom_emblem_image {
+    width: 256px;
+    height: 256px;
+}
+
+.basic_info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+}
+
+.group_title {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.tag {
+    font-size: 0.8rem;
+}
+
+.footer {
+    display: flex;
+    gap: 1rem;
+    box-sizing: border-box;
+    padding: 1rem 0;
+}

@@ -1,0 +1,37 @@
+.header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+
+    box-sizing: border-box;
+    padding: 0.2rem 0.5rem;
+
+    background-color: var(--header-bg-color);
+    border-bottom: 1px solid var(--header-divider-color);
+}
+
+.left {
+    justify-content: flex-start;
+}
+
+.right {
+    display: flex;
+    flex-direction: row;
+    gap: 0.4rem;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.action_button_box {
+    display: flex;
+    gap: 0.7rem;
+}
+
+.login_button_box {
+    height: 100%;
+}
+
+.login_button {
+    width: 64px;
+    height: 38px;
+}

@@ -1,14 +1,23 @@
+import { consoleLogger } from "@/analytics/logger/console";
 import config from "@/config";
 import { METHODS } from "@/domains/fetch/fetchConstants";
-import { get, post } from "@/lib/fetch";
+import { API_TIMEOUT_ERROR_CODE, REFRESH_TOKEN_API_TIMEOUT_ERROR_CODE } from "@/domains/server/serverType";
+import { getAbortController, request } from "@/lib/fetch";
+import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import type { AuthTokenInfo } from "@/domains/auth/authTypes";
-import type { ApiResponse, HttpMethod } from "@/domains/fetch/fetchType";
-import type { AutoLoginRequestBody, LoginApiType, LoginRequestBody, LoginResponseBody, LogoutRequestBody, RefreshAuthTokenRequestBody, ServerApiClientAuthTokenRefreshFailResult, ServerApiClientAuthUserInfo } from "@/domains/server/serverType";
+import type { ApiResponse, ErrorCodeData, HttpMethod } from "@/domains/fetch/fetchType";
+import type { AutoLoginRequestBody, LoginApiType, LoginRequestBody, LoginResponseBody, LogoutRequestBody, RefreshAuthTokenRequestBody, ServerApiClientAuthUserInfo, ServerApiClientOptions } from "@/domains/server/serverType";
 
-const DEFAULT_HEADER = {
-    "Content-Type": "application/json",
+const isAbortError = (e: Error) => {
+    return e.name === "AbortError";
 };
+
+class RefreshAuthTokenInfoTimeoutError extends Error {
+    constructor(message: string, options?: ErrorOptions) {
+        super(message, options);
+    }
+}
 
 class ServerApiClient {
     private serverApiUrl: string;
@@ -20,21 +29,31 @@ class ServerApiClient {
         }
     }
     
-    public async call<B extends (object | undefined), R>(method: HttpMethod, path: string, body?: B, header?: Record<string, string>) {
-        if (!header) {
-            header = { ...DEFAULT_HEADER };
-        }
-
+    public async call<B extends (object | undefined), R>(method: HttpMethod, path: string, body?: B, header?: HeadersInit, opts?: ServerApiClientOptions): Promise<ApiResponse<R>> {
         const url = this.getApiUrl(path);
 
-        switch (method) {
-            case METHODS.POST:
-                return post<R>(url, body, header);
-            case METHODS.GET:
-                return get<R>(url, header);
+        try {
+            const response = await request(url, method, body, header, opts);
+            return await this.makeResponseBodyData<R>(response);
+        } catch (e) {
+            const errorMessage = `failed server api call. url[${url}] method[${method}]`;
+
+            if (e instanceof Error) {
+                consoleLogger.error(errorMessage, `error[${e.message}]`);
+
+                if (isAbortError(e)) {
+                    throw e;
+                }
+            } else {
+                consoleLogger.error(errorMessage, e);
+            }
+
+            return {
+                ok: false,
+                errorCode: "FAILED_SERVER_API_CALL",
+                isRefresh: false,
+            };
         }
-        
-        throw new Error(`not supported method[${method}]`);
     }
 
     public getApiUrl(path: string) {
@@ -42,79 +61,142 @@ class ServerApiClient {
             throw new Error(`invalid parameter path[${path}]`);
         }
 
-        const pathFirstChar = path.charAt(0);
-        const serverApiUrlLastChar = this.serverApiUrl.charAt(this.serverApiUrl.length - 1);
+        return `${this.serverApiUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
+    }
 
-        if (pathFirstChar === "/" && serverApiUrlLastChar === "/") {
-            return `${this.serverApiUrl}${path.slice(1)}`;
+    private async makeResponseBodyData<R>(response: Response): Promise<ApiResponse<R>> {
+        const data: unknown = await response.json();
+
+        if (this.isServerResponseBody<R>(data)) {
+            const ok = data.ok;
+
+            if (ok) {
+                return {
+                    ok: true,
+                    data: data.data as R
+                };
+            }
+
+            const errorCode = data.errorCode;
+    
+            return {
+                ok: false,
+                errorCode,
+                isRefresh: response.status === 401 && errorCode === "UNAUTHORIZED"
+            };
+
         }
 
-        return `${this.serverApiUrl}${path}`;
+        throw new Error("invalid server api response data.");
+    }
+
+    private isServerResponseBody<R>(data: unknown): data is ApiResponse<R> {
+        return !isNullOrUndefined(data) &&
+            typeof data === "object" &&
+            !Array.isArray(data) &&
+            "ok" in data &&
+            typeof data.ok === "boolean" &&
+            "data" in data &&
+            "errorCode" in data &&
+            (typeof data.errorCode === "string" || data.errorCode === null)
     }
 }
 
 class ServerUserApiClient {
     private refreshTokenPromise: Promise<ApiResponse<AuthTokenInfo>> | null = null;
     private isRefreshTokenApiError: boolean = false;
+    private refreshTokenApiErrorCode: string = "";
     private authUserInfo: ServerApiClientAuthUserInfo;
 
     constructor(authTokenInfo: ServerApiClientAuthUserInfo) {
         this.authUserInfo = authTokenInfo;
     }
 
-    public async logout() {
-        if (this.authUserInfo === null) {
-            return;
+    public async logout(e: unknown) {
+        let errorMessage = "none";
+
+        if (e instanceof Error) {
+            errorMessage = e.message;
         }
 
-        const response = await serverApiClient.call<LogoutRequestBody, {}>(
+        const body: LogoutRequestBody = {
+            id: this.authUserInfo.id,
+            deviceId: this.authUserInfo.deviceId,
+            deviceType: this.authUserInfo.deviceType,
+            errorMessage,
+        };
+
+        await serverApiClient.call<LogoutRequestBody, {}>(
             METHODS.DELETE,
             "/logout",
-            this.authUserInfo,
+            body,
             this.getAuthHeader(),
         );
-
-        if (!response.ok) {
-            // [TODO] logout api error logging.
-            console.error("ServerUserApiClient.logout error. message: ", response.errorMessage);
-        }
     }
 
     public hasRefreshTokenApiError() {
         return this.isRefreshTokenApiError;
     }
 
-    public async call<B extends object, R>(method: HttpMethod, path: string, body?: B, header?: Record<string, string>): Promise<R | ServerApiClientAuthTokenRefreshFailResult> {
-        if (this.refreshTokenPromise) {
-            await this.refreshTokenPromise;
-        }
-
-        if (this.isRefreshTokenApiError) {
-            return {
-                errorCode: "REFRESH_AUTH_TOKEN_API"
-            };
-        }
-
-        const response = await serverApiClient.call<B, R>(
-            method,
-            path,
-            body,
-            this.getAuthHeader(header),
-        );
-
-        if (!response.ok) {
-            if (response.isRefresh) {
-                if (this.refreshTokenPromise === null) {
-                    await this.refreshAuthTokenInfo();
-                }
-
-                return this.call<B, R>(method, path, body, header);
+    public async call<B extends object | undefined, R>(method: HttpMethod, path: string, body?: B, header?: HeadersInit, opts?: ServerApiClientOptions, isRetried: boolean = false): Promise<R | ErrorCodeData> {
+        try {
+            if (this.refreshTokenPromise) {
+                await this.refreshTokenPromise;
             }
 
-            throw new Error(response.errorMessage);
-        }
+            if (this.hasRefreshTokenApiError()) {
+                return {
+                    errorCode: this.refreshTokenApiErrorCode
+                };
+            }
 
-        return response.data;
+            const response = await serverApiClient.call<B, R>(
+                method,
+                path,
+                body,
+                this.getAuthHeader(header),
+                opts,
+            );
+    
+            if (!response.ok) {
+                if (response.isRefresh) {
+                    if (this.refreshTokenPromise === null) {
+                        await this.refreshAuthTokenInfo();
+
+                        if (this.hasRefreshTokenApiError()) {
+                            return {
+                                errorCode: this.refreshTokenApiErrorCode
+                            };
+                        }
+                    }
+    
+                    if (!isRetried) {
+                        return this.call<B, R>(method, path, body, header, opts, true);
+                    }
+                }
+    
+                return {
+                    errorCode: response.errorCode
+                };
+            }
+    
+            return response.data;
+        } catch (e) {
+            if (e instanceof RefreshAuthTokenInfoTimeoutError) {
+                throw e;
+            }
+
+            if (e instanceof Error && isAbortError(e)) {
+                return {
+                    errorCode: API_TIMEOUT_ERROR_CODE,
+                };
+            }
+
+            return {
+                errorCode: "FAILED_SERVER_API_CALL",
+            };
+        }
+        
     }
 
     private async refreshAuthTokenInfo(): Promise<void> {
@@ -133,43 +215,74 @@ class ServerUserApiClient {
             refreshToken: this.authUserInfo.authTokenInfo.refreshToken
         };
 
-        this.refreshTokenPromise = serverApiClient.call<RefreshAuthTokenRequestBody, AuthTokenInfo>(
-            METHODS.POST,
-            "/refresh",
-            body,
-            this.getAuthHeader(),
-        );
+
+        let isRefreshTokenApiError = true;
+        const { timeoutId, signal } = getAbortController(7_000);
+        const refreshPromise = (async (): Promise<ApiResponse<AuthTokenInfo>> => {
+            try {
+                const response = await serverApiClient.call<RefreshAuthTokenRequestBody, AuthTokenInfo>(
+                    METHODS.POST,
+                    "/refresh",
+                    body,
+                    this.getAuthHeader(),
+                    { signal },
+                );
+
+                if (response.ok) {
+                    isRefreshTokenApiError = false;
+                    this.authUserInfo = {
+                        ...this.authUserInfo,
+                        authTokenInfo: response.data,
+                    };
+                } else {
+                    this.refreshTokenApiErrorCode = response.errorCode;
+                    consoleLogger.error(
+                        `failed accessToken refresh. errorCode[${response.errorCode}]`,
+                    );
+                }
+
+                return response;
+            } catch (e) {
+                if (e instanceof Error && isAbortError(e)) {
+                    this.refreshTokenApiErrorCode = REFRESH_TOKEN_API_TIMEOUT_ERROR_CODE;
+                    throw new RefreshAuthTokenInfoTimeoutError(
+                        REFRESH_TOKEN_API_TIMEOUT_ERROR_CODE,
+                        { cause: e },
+                    );
+                }
+
+                consoleLogger.error("failed accessToken refresh.", e);
+                this.refreshTokenApiErrorCode = "FAILED_REFRESH_TOKEN_API";
+
+                return {
+                    ok: false,
+                    errorCode: "FAILED_REFRESH_TOKEN_API",
+                    isRefresh: false,
+                };
+            } finally {
+                this.isRefreshTokenApiError = isRefreshTokenApiError;
+                clearTimeout(timeoutId);
+            }
+        })();
+
+        this.refreshTokenPromise = refreshPromise;
 
         try {
-            const response = await this.refreshTokenPromise;
-
-            if (!response.ok) {
-                throw new Error(response.errorMessage);
-            }
-
-            this.authUserInfo = {
-                ...this.authUserInfo,
-                authTokenInfo: response.data,
-            };
-        } catch (e) {
-            this.isRefreshTokenApiError = true;
-            throw e;
+            await refreshPromise;
         } finally {
-            this.refreshTokenPromise = null;
+            if (this.refreshTokenPromise === refreshPromise) {
+                this.refreshTokenPromise = null;
+            }
         }
     }
 
-    private getAuthHeader(header: Record<string, string> = {}) {
-        const authHeader: Record<string, any> = {
-            ...DEFAULT_HEADER,
-            ...header,
-        };
+    private getAuthHeader(header?: HeadersInit) {
+        const authHeader = new Headers(header);
 
-        if (this.authUserInfo) {
-            authHeader["USER_ID"] = this.authUserInfo.id;
-            authHeader["REFRESH_TOKEN"] = this.authUserInfo.authTokenInfo.refreshToken;
-            authHeader["ACCESS_TOKEN"] = this.authUserInfo.authTokenInfo.accessToken;
-        }
+        authHeader.set(
+            "Authorization",
+            `Bearer ${this.authUserInfo.authTokenInfo.accessToken}`,
+        );
 
         return authHeader;
     }
@@ -180,7 +293,7 @@ const serverApiClient = (() => {
     let serverUserApiClient: ServerUserApiClient | null = null;
     let logoutEventCallback: (() => void) | null = null;
 
-    const login: LoginApiType = async (params, callback) => {
+    const login: LoginApiType = async (params, callback, opts) => {
         if (serverUserApiClient) {
             throw new Error("already login.");    
         }
@@ -190,32 +303,32 @@ const serverApiClient = (() => {
         if (params.type === "auto-login") {
             path = "/auth/auto-login";
         }
-        
+
         const response = await apiClient.call<LoginRequestBody | AutoLoginRequestBody, LoginResponseBody>(
             METHODS.POST,
             path,
-            params.body
+            params.body,
+            undefined,
+            opts,
         );
 
-        if (!response.ok) {
-            throw new Error(response.errorMessage);
+        if (response.ok) {
+            serverUserApiClient = new ServerUserApiClient(
+                {
+                    ...params.body,
+                    authTokenInfo: response.data.authTokenInfo,
+                    id: response.data.userInfo.id,
+                },
+            )
+            logoutEventCallback = callback;
         }
 
-        serverUserApiClient = new ServerUserApiClient(
-            {
-                ...params.body,
-                authTokenInfo: response.data.authTokenInfo,
-                id: response.data.userInfo.id,
-            },
-        )
-
-        logoutEventCallback = callback;
-        return response.data;
+        return response;
     };
 
-    const logout = async () => {
+    const logout = async (e: unknown) => {
         if (serverUserApiClient) {
-            await serverUserApiClient.logout();
+            await serverUserApiClient.logout(e);
             serverUserApiClient = null;
 
             if (logoutEventCallback !== null) {
@@ -224,25 +337,26 @@ const serverApiClient = (() => {
         }
     };
 
-    const authCall = async <B extends object, R> (method: HttpMethod, path: string, body?: B, header?: Record<string, string>) => {
+    const authCall = async <B extends object | undefined, R> (method: HttpMethod, path: string, body?: B, header?: HeadersInit, opts?: ServerApiClientOptions): Promise<R | ErrorCodeData> => {
         if (serverUserApiClient) {
             try {
-                const response = await serverUserApiClient.call<B, R>(
+                return await serverUserApiClient.call<B, R>(
                     method,
                     path,
                     body,
                     header,
+                    opts,
                 );
-
-                if (serverUserApiClient.hasRefreshTokenApiError()) {
-                    throw new Error("refresh token api error.");
+            } catch (e) {
+                if (e instanceof RefreshAuthTokenInfoTimeoutError) {
+                    return {
+                        errorCode: REFRESH_TOKEN_API_TIMEOUT_ERROR_CODE,
+                    };
                 }
-
-                return response;
-            } catch (_e) {
-                await logout();
+                
+                await logout(e);
                 return {
-                    errorCode: "AUTH_API_FAILED",
+                    errorCode: "FAILD_AUTH_API",
                 };
             }
         }
@@ -253,7 +367,7 @@ const serverApiClient = (() => {
     return {
         login,
         logout,
-        call: <B extends (object | undefined), R>(method: HttpMethod, path: string, body?: B, header?: Record<string, string>) => apiClient.call<B, R>(method, path, body, header),
+        call: <B extends object | undefined, R>(method: HttpMethod, path: string, body?: B, header?: HeadersInit, opts?: ServerApiClientOptions) => apiClient.call<B, R>(method, path, body, header, opts),
         getApiUrl: (path: string) => apiClient.getApiUrl(path),
         authCall,
     };

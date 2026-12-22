@@ -1,0 +1,129 @@
+.search_box_wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.search_input_box_wrap {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding-top: 1rem;
+}
+
+.search_input_box {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.search_container {
+    width: 350px;
+}
+
+.search_result_box_wrap {
+    width: 75%;
+    height: 220px;
+    position: absolute;
+    top: 3.8rem;
+    background-color: var(--search-box-bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--search-box-border-color);
+    border-radius: 8px;
+    box-shadow: 
+        0 4px 8px var(--search-box-shadow-color)
+        0 12px 24px var(--search-box-shadow-color);
+    box-sizing: border-box;
+    padding: 7px 0 7px 7px;
+    z-index: 10;
+}
+
+.search_failed_box_wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.search_failed_box_wrap span {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.search_failed_box_wrap span[data-is-error=true] {
+    color: var(--error-text-color);
+}
+
+.profile_list {
+    box-sizing: border-box;
+    padding: 0.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile_wrap {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 0.4rem 0.8rem;
+}
+
+.profile {
+    display: flex;
+    gap: 5px;
+}
+
+.profile_info_box {
+    flex: 1;
+    display: flex;
+}
+
+.nickname_box {
+    display: flex;
+}
+
+.nickname {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.tag {
+    box-sizing: border-box;
+    padding-left: 3px;
+    font-size: 0.6rem;
+    font-weight: 400;
+}
+
+.loading_spinner {
+    width: 48px;
+    height: 48px;
+}
+
+.loading_text {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.next_page_loading_wrap {
+    box-sizing: border-box;
+    padding-top: 0.5rem;
+}
+@media (max-width: 640px) {
+    .search_container {
+        width: 250px;
+    }
+}

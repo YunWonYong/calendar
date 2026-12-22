@@ -5,11 +5,13 @@ type SuccessResponse<T> = {
     data: T;
 };
 
-type FailedResponse = {
-    ok: false;
-    errorMessage: string;
-    isRefresh?: boolean;
+export type ErrorCodeData = {
+    errorCode: string;
 };
+export type FailedResponse = {
+    ok: false;
+    isRefresh?: boolean;
+} & ErrorCodeData;
 
 export type ApiResponse<T> = SuccessResponse<T> | FailedResponse;
 

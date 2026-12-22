@@ -1,4 +1,7 @@
 
+import { GroupCreateFlowStepByFormType } from "@/domains/group/create";
+import useGroupCreateFlow from "@/hooks/group/create/UseGroupCreateFlow";
+
 import GroupCreateFormArticle from "../components/GroupCreateFormArticle";
 
 import GroupCreateFooter from "./GroupCreateFooter";
@@ -8,6 +11,7 @@ import GroupCreateStepIndicator from "./GroupCreateStepIndicator";
 import styles from "./GroupCreateForm.module.css";
 
 const GroupCreateForm = () => { 
+    const { steps: { current } } = useGroupCreateFlow();
     return (
         <section
             className={ styles.groupCreateFormWrap }
@@ -21,7 +25,10 @@ const GroupCreateForm = () => {
                 >
                     <GroupCreateStepIndicator />
                     <GroupCreateFormArticle />
-                    <GroupCreateFooter />
+                    {
+                        current !== GroupCreateFlowStepByFormType.RESULT &&
+                            <GroupCreateFooter />
+                    }
                 </div>
             </div>
         </section>

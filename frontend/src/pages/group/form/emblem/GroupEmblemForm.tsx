@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { memo } from "react";
 
 import { trackClickAndPreventDefault } from "@/analytics/button";
+import Container from "@/components/Container";
 import { GROUP_EMBLEM_TYPE, GROUP_FORM_EMBLEM_HEADER_TEXT } from "@/domains/group/form";
 import useGroupEmblemForm from "@/hooks/group/form/emblem/UseGroupEmblemForm";
 import useLocale from "@/hooks/locale/useLocale";
@@ -26,15 +27,13 @@ const GroupEmblemForm = () => {
                 currentEmblemType={ currentEmblemType }
                 onChangeEmblemType={ onChangeEmblemType }
             />
-            <div
-                className={ styles.content }
-            >
+            <Container>
                 {
                     currentEmblemType === GROUP_EMBLEM_TYPE.NORMAL
                         ? <GroupNormalEmblemForm />
                         : <GroupCustomEmblemForm />
                 }
-            </div>
+            </Container>
         </section>
     );
 };

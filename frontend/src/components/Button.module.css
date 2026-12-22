@@ -50,6 +50,15 @@
     filter: none !important;
 }
 
+.btn[data-title-type="string"] span {
+    font-weight: 600;
+    color: var(--white-color);
+}
+
+.btn[data-title-type="string"]:disabled span {
+    color: var(--text-color-muted);
+}
+
 .btn:hover:not(:disabled) {
     transform: translateY(-2px);
 
