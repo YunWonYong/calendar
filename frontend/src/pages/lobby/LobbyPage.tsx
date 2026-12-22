@@ -1,17 +1,19 @@
 import { useCallback, useState } from "react";
 
 import { trackClickAndPreventDefault } from "@/analytics/button";
-
-import EmptyGroupPage from "../group/lobby/EmptyGroupPage";
-import GroupEmblemTestPage from "../group/test/GroupEmblemTestPage";
+import Container from "@/components/Container";
+import CalendarProvider from "@/contexts/calendar/CalendarProvider";
+import useLocale from "@/hooks/locale/useLocale";
 
 import LobbyAside from "./aside/LobbyAside";
+import LobbyCalendar from "./components/LobbyCalendar";
 
 import styles from "./LobbyPage.module.css";
 
 import type { LobbyAsideState } from "./LobbyTypes";
 
 const LobbyPage = () => {
+    const { locale } = useLocale();
     const [ asideState, setAsideState ] = useState<LobbyAsideState>("collapsed");
     const toggleAsideState = useCallback((event: React.MouseEvent<HTMLElement, MouseEvent>) => {
         trackClickAndPreventDefault(
@@ -42,9 +44,15 @@ const LobbyPage = () => {
             <section
                 className={ styles.lobbySection }
             >
-                <GroupEmblemTestPage />
-                {/* <CalendarPage /> */}
-                <EmptyGroupPage />
+                <Container
+                    className={ styles.lobbySectionContainer }
+                >
+                    <CalendarProvider
+                        locale={ locale }
+                    >
+                        <LobbyCalendar />
+                    </CalendarProvider>
+                </Container>
             </section>
         </div>
     );

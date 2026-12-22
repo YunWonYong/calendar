@@ -18,5 +18,10 @@
 
 .lobby-section {
     flex: 1;
+    min-height: 100vh;
     margin-left: var(--aside-width, 220px);
+}
+
+.lobby-section-container {
+    height: 100vh;
 }
