@@ -1,11 +1,7 @@
 .calendar-header {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-}
-
-.year-box {
-    padding: 5px;
+    align-items: center;
 }
 
 .year-text {
@@ -14,14 +10,14 @@
         transform 0.15s ease,
         color 0.15s ease;
     color: #98a2b3;
-    font-size: 1rem;
-    font-weight: 800;
+    font-size: 1.5rem;
+    font-weight: 900;
 }
 
 .year-text[data-is-active="active"]:hover {
     cursor: pointer;
     transform: scale(1.2);
-    color: #000;
+    color: var(--text-color);
 }
 
 .month-wrap {
@@ -33,14 +29,14 @@
 .month-box {
     box-sizing: border-box;
     padding: 5px;
-    color: #d4d1d1;
-    font-size: 1.2rem;
+    color: #98a2b3;
+    font-size: 1rem;
 }
 
 .month-box.current {
-    color: #444;
-    font-size: 1.5rem;
-    font-weight: 900;
+    color: var(--text-color);
+    font-size: 1.3rem;
+    font-weight: 700;
 }
 
 .month-box[data-is-active="active"]:not(.current) {
@@ -52,5 +48,5 @@
 
 .month-box[data-is-active="active"]:not(.current):hover {
     transform: scale(1.25);
-    color: #444;
+    color: var(--text-color);
 }
