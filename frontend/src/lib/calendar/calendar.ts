@@ -276,7 +276,7 @@ const formatDay = (day: number, locale: LocaleType) => {
     return weekdayText;
 };
 
-const toMonth_1_To_12 = (month: number) => {
+export const toMonth_1_To_12 = (month: number) => {
     if (month < 1 || month > 12) {
         throw new Error(`invalid month value. [${month}]`);
     }

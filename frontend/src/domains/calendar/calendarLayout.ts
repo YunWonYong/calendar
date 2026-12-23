@@ -7,6 +7,8 @@ export type CalendarInteractionType =
 
 export type CalendarHeaderProps = {
     info: CalendarContextMonths;
+    openYearMoveModal: () => void;
+    openMonthMoveModal: () => void;
 } & CalendarInteractionType;
 
 export type CalendarBodyProps = {

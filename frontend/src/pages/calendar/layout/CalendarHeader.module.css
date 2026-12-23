@@ -31,6 +31,7 @@
     padding: 5px;
     color: #98a2b3;
     font-size: 1rem;
+    cursor: pointer;
 }
 
 .month-box.current {
@@ -40,7 +41,6 @@
 }
 
 .month-box[data-is-active="active"]:not(.current) {
-    cursor: pointer;
     transition:
         transform 0.15s ease,
         color 0.15s ease;
