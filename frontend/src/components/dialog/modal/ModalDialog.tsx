@@ -1,25 +1,119 @@
-import { type FC, type ReactNode, useMemo } from "react";
+import { type FC, memo, type ReactNode, useMemo } from "react";
 
+import { consoleLogger } from "@/analytics/logger/console";
 import { BUTTON_SIZE } from "@/domains/button/buttonType";
+import { MODAL_DIALOG_PRESENTATION_TYPE } from "@/domains/dialog/modal/modalDialog";
 import useGlobalOverlay from "@/hooks/global/overlay/useGlobalOverlay";
+import { isNullOrUndefined } from "@/lib/validation/validation";
 
 import { CloseButton } from "../../Button";
-import Container from "../../Container";
 
 import styles from "./ModalDialog.module.css";
 
 import type { ButtonSize } from "@/domains/button/buttonType";
+import type { DesktopModalDialogPresentationType, MobileModalDialogPresentationType, ModalDialogPresentationType } from "@/domains/dialog/modal/modalDialog";
 
-const ModalDialog = ({ children, useCloseButton }: { children: ReactNode; useCloseButton?: boolean; }) => {
+type ResolvedModalDialogPresentationType = {
+    desktop: DesktopModalDialogPresentationType;
+    // isDesktopFullPresentationType: boolean;
+    mobile: MobileModalDialogPresentationType;
+    // isMobileFullPresentationType: boolean;
+    // isFullType: boolean;
+};
+
+const resolveModalDialogPresentationType = (presentationType?: ModalDialogPresentationType): ResolvedModalDialogPresentationType => {
+    const result: ResolvedModalDialogPresentationType = {
+        desktop: MODAL_DIALOG_PRESENTATION_TYPE.DESKTOP.BASIC,
+        // isDesktopFullPresentationType: false,
+        mobile: MODAL_DIALOG_PRESENTATION_TYPE.MOBILE.BOTTOM_SHEET,
+        // isMobileFullPresentationType: false,
+        // isFullType: false,
+    };
+
+    if (isNullOrUndefined(presentationType)) {
+        return result;
+    } 
+    
+    if (!isNullOrUndefined(presentationType.desktop)) {
+        result.desktop = presentationType.desktop;
+    }
+    
+    if (!isNullOrUndefined(presentationType.mobile)) {
+        result.mobile = presentationType.mobile;
+    }
+    
+    // if (result.desktop.indexOf("full") > -1) {
+    //     result.isDesktopFullPresentationType = true;
+    // }
+
+    // result.isDesktopFullPresentationType =
+    //     result.desktop === MODAL_DIALOG_PRESENTATION_TYPE.DESKTOP.FULL;
+
+    // result.isMobileFullPresentationType =
+    //     result.mobile === MODAL_DIALOG_PRESENTATION_TYPE.MOBILE.FULL ||
+    //     result.mobile === MODAL_DIALOG_PRESENTATION_TYPE.MOBILE.FULL_BOTTOM_SHEET;
+
+    // result.isFullType =
+    //     result.isDesktopFullPresentationType ||
+    //     result.isMobileFullPresentationType;
+    return result;
+};
+
+// let rendaringCount = 0;
+const ModalDialog = memo(({ children, useCloseButton = false, presentationType }: { children: ReactNode; useCloseButton?: boolean; presentationType?: ModalDialogPresentationType; }) => {
+    const resolvedPresentationType = resolveModalDialogPresentationType(presentationType);
+    // consoleLogger.debug("ModalDialog rendaringCount: ", ++rendaringCount);
+    consoleLogger.debug("ModalDialog: ", resolvedPresentationType);
+    // if (resolvedPresentationType.isFullType) {
+    //     return (
+    //         <FullMotalDialog 
+    //             desktop={ resolvedPresentationType.desktop }
+    //             mobile={ resolvedPresentationType.mobile }
+    //             content={ children }
+    //         />
+    //     );
+    // }
+    return (
+        <Modal
+            desktop={ resolvedPresentationType.desktop }
+            mobile={ resolvedPresentationType.mobile }
+            useCloseButton={ useCloseButton }
+            content={ children }
+        />
+    );
+});
+
+
+// const FullMotalDialog: FC<{ content: ReactNode; desktop: DesktopModalDialogPresentationType; mobile: MobileModalDialogPresentationType; }> = ({ content, desktop, mobile }) => {
+//     const fullModalRoot = document.getElementById("fullModalRoot");
+//     if (fullModalRoot === null) {
+//         throw new Error("fullModalRoot element not found.");
+//     }
+
+//     return createPortal(
+//         <Overlay>
+//             <Modal 
+//                 content={ content }
+//                 desktop={ desktop }
+//                 mobile={ mobile }
+//                 useCloseButton={ false }
+//             />
+//         </Overlay>
+//         ,
+//         fullModalRoot,
+//     );
+// };
+
+const Modal: FC<{ content: ReactNode; useCloseButton: boolean; desktop: DesktopModalDialogPresentationType; mobile: MobileModalDialogPresentationType; }> = ({ content, useCloseButton, desktop, mobile }) => {
     return (
         <div
             className={ styles.modalWrap }
+            data-desktop-presentation-type={ desktop }
+            data-mobile-presentation-type={ mobile }
         >
-            <Container>
-                {
-                    children
-                }
-            </Container>
+            {
+                content
+            }
             {
                 useCloseButton &&
                     <footer
