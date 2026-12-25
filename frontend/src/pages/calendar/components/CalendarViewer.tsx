@@ -1,17 +1,21 @@
-import { useState, type FC } from "react";
+import { type FC, memo, useState } from "react";
+
+import { trackClickAndPreventDefault } from "@/analytics/button";
+import ModalDialog from "@/components/dialog/modal/ModalDialog";
+import Overlay from "@/components/overlay/Overlay";
+import { toMonth_1_To_12 } from "@/lib/calendar/calendar";
 
 import CalendarBody from "../layout/CalendarBody";
 import CalendarHeader from "../layout/CalendarHeader";
 
+import YearPickerModal from "./YearPickerModal";
+
 import styles from "./CalendarViewer.module.css";
 
-import ModalDialog from "@/components/dialog/modal/ModalDialog";
-import Overlay from "@/components/overlay/Overlay";
 import type { CalendarContextMonths } from "@/domains/calendar/calendarContext";
 import type { CalendarInteractionType } from "@/domains/calendar/calendarLayout";
 import type { CalendarCurrentDate, CalendarDate, CalendarEventCounts, CalendarMonth } from "@/domains/calendar/calendarType";
-import { Month_1_To_12 } from "@/domains/lib/date";
-import { toMonth_1_To_12 } from "@/lib/calendar/calendar";
+import type { Month_1_To_12 } from "@/domains/lib/date";
 
 type CalendarViewerProps = {
     info: CalendarContextMonths;
@@ -100,15 +104,28 @@ const CalendarMoveModal: FC<CalendarMoveModalProps> = ({ modalType, current, jum
     };
     
     return (
-        <Overlay>
+        <Overlay
+            onClick={event => {
+                if (!event) {
+                    return;
+                }
+
+                trackClickAndPreventDefault(
+                    event,
+                    "CALENDAR_YEAR_MODAL_OVERLAY_CLOSE",
+                    closeModal
+                )
+            }}
+        >
             <div
                 className={ styles.modalWrap }
             >
                 {
                     modalType === "year"
-                        ?   <YearMoveModal 
-                                currentYearText={ current.yearText }
+                        ?   <YearPickerModal 
+                                currentYear={ current.year }
                                 changeYear={ changeYear }
+                                closeModal={ closeModal }
                             />
                         :   <MonthMoveModal 
                                 currentMonthText={ current.monthText }
@@ -117,19 +134,6 @@ const CalendarMoveModal: FC<CalendarMoveModalProps> = ({ modalType, current, jum
                 }
             </div>
         </Overlay>
-    );
-};
-
-type YearMoveModalProps = {
-    currentYearText: string;
-    changeYear: (year: number) => void;
-};
-
-const YearMoveModal: FC<YearMoveModalProps> = () => {
-    return (
-        <ModalDialog>
-            asd
-        </ModalDialog>
     );
 };
 
@@ -159,7 +163,7 @@ type MonthMoveModalProps = {
     changeMonth: (month: Month_1_To_12) => void;
 };
 
-const MonthMoveModal: FC<MonthMoveModalProps> = ({ currentMonthText, changeMonth }) => {
+const MonthMoveModal: FC<MonthMoveModalProps> = memo(({ currentMonthText, changeMonth }) => {
     return (
         <ModalDialog>
             <div
@@ -197,6 +201,6 @@ const MonthMoveModal: FC<MonthMoveModalProps> = ({ currentMonthText, changeMonth
             </div>
         </ModalDialog>
     );
-};
+});
 
 export default CalendarViewer;

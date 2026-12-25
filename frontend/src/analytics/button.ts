@@ -14,3 +14,9 @@ export const trackClickAndPreventDefault = async <T extends HTMLElement,> (event
     event.preventDefault();    
     await trackClick(eventName, fn);
 };
+
+export const trackPinterAndPreventDefault = async <T extends HTMLElement,> (event: React.PointerEvent<T>, eventName: string, fn?: () => void | Promise<void> ) => {
+    event.stopPropagation();
+    event.preventDefault();    
+    await trackClick(eventName, fn);
+};
