@@ -1,10 +1,41 @@
+import { useCallback } from "react";
+
+import ScheduleViewer from "@/components/calendar/ScheduleViewer";
+import { MODAL_DIALOG_PRESENTATION_TYPE } from "@/domains/dialog/modal/modalDialog";
 import useCalendar from "@/hooks/calendar/UseCalendar";
+import useGlobalModalDialog from "@/hooks/dialog/modal/UseGlobalModalDialog";
 import CalendarViewer from "@/pages/calendar/components/CalendarViewer";
 
 import styles from "./LobbyCalendar.module.css";
 
+import type { CalendarSelectDateHandleType } from "@/domains/calendar/calendarContext";
+
 const LobbyCalendar = () => {
     const { info, selectedDate, weekdayTexts, handles } = useCalendar();
+    const { openModal, closeModal } = useGlobalModalDialog();
+    const selectDate = useCallback<CalendarSelectDateHandleType>((date) => {
+        if (date === null) {
+            closeModal();
+        }
+
+        handles.selectDate(date);
+        openModal(
+            ScheduleViewer,
+            {
+                date,
+                jumpMonth: handles.jumpMonth,
+            },
+            {
+                isOverlayClickClose: true,
+                presentationType: {
+                    desktop: MODAL_DIALOG_PRESENTATION_TYPE.DESKTOP.FIT_CONTENT,
+                    mobile: MODAL_DIALOG_PRESENTATION_TYPE.MOBILE.BOTTOM_SHEET,
+                },
+                positionCenter: true,
+                defaultPadding: false,
+            }
+        );
+    }, [handles, openModal, closeModal]);
     return (
         <div
             className={ styles.wrap }
@@ -17,7 +48,10 @@ const LobbyCalendar = () => {
                     weekdayTexts={ weekdayTexts }
                     isActive={ true }
                     selectedDate={ selectedDate }
-                    handles={ handles }
+                    handles={{
+                        ...handles,
+                        selectDate
+                    }}
                     eventCounts={ {} }
                 />
             </section>
