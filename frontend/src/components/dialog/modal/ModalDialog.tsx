@@ -60,7 +60,7 @@ const resolveModalDialogPresentationType = (presentationType?: ModalDialogPresen
 };
 
 // let rendaringCount = 0;
-const ModalDialog = memo(({ children, useCloseButton = false, presentationType }: { children: ReactNode; useCloseButton?: boolean; presentationType?: ModalDialogPresentationType; }) => {
+const ModalDialog = memo(({ children, useCloseButton = false, presentationType, positionCenter, defaultPadding = true, }: { children: ReactNode; useCloseButton?: boolean; presentationType?: ModalDialogPresentationType; positionCenter?: boolean;  defaultPadding?: boolean; }) => {
     const resolvedPresentationType = resolveModalDialogPresentationType(presentationType);
     // consoleLogger.debug("ModalDialog rendaringCount: ", ++rendaringCount);
     consoleLogger.debug("ModalDialog: ", resolvedPresentationType);
@@ -79,6 +79,8 @@ const ModalDialog = memo(({ children, useCloseButton = false, presentationType }
             mobile={ resolvedPresentationType.mobile }
             useCloseButton={ useCloseButton }
             content={ children }
+            center={ positionCenter }
+            defaultPadding={ defaultPadding }
         />
     );
 });
@@ -104,12 +106,14 @@ const ModalDialog = memo(({ children, useCloseButton = false, presentationType }
 //     );
 // };
 
-const Modal: FC<{ content: ReactNode; useCloseButton: boolean; desktop: DesktopModalDialogPresentationType; mobile: MobileModalDialogPresentationType; }> = ({ content, useCloseButton, desktop, mobile }) => {
+const Modal: FC<{ content: ReactNode; useCloseButton: boolean; desktop: DesktopModalDialogPresentationType; mobile: MobileModalDialogPresentationType; center?: boolean; defaultPadding?: boolean; }> = ({ content, useCloseButton, desktop, mobile, center = false, defaultPadding = true, }) => {
     return (
         <div
             className={ styles.modalWrap }
             data-desktop-presentation-type={ desktop }
             data-mobile-presentation-type={ mobile }
+            data-position-center={ center }
+            data-default-padding={ defaultPadding }
         >
             {
                 content

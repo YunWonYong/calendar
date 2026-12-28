@@ -17,13 +17,15 @@ export const MODAL_DIALOG_PRESENTATION_TYPE = {
     DESKTOP: {
         BASIC: "basic",
         // FULL: "full",
-        INHERIT: "inherit"
+        INHERIT: "inherit",
+        FIT_CONTENT: "fit-content",
     } as const,
     MOBILE: {
         // FULL: "full",
         INHERIT: "inherit",
         // FULL_BOTTOM_SHEET: "full-bottom-sheet",
-        BOTTOM_SHEET: "bottom-sheet"
+        BOTTOM_SHEET: "bottom-sheet",
+        FIT_CONTENT: "fit-content",
     } as const,
 } as const;
 
