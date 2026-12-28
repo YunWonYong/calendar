@@ -18,6 +18,13 @@ export const CALENDAR_MONTH_SUFFIXES: Record<LocaleType, string> = {
     [LOCALE.EN]: ""
 };
 
+export const CALENDAR_DATE_SUFFIXES: Record<LocaleType, string> = {
+    [LOCALE.KR]: "일",
+    [LOCALE.ZH]: "日",
+    [LOCALE.JP]: "日",
+    [LOCALE.EN]: ""
+};
+
 export const CALENDAR_FULL_MONTH_TEXTS: Record<LocaleType, Record<MonthKey, string>> = {
     [LOCALE.KR]: {
         1: "1",
@@ -48,18 +55,30 @@ export const CALENDAR_FULL_MONTH_TEXTS: Record<LocaleType, Record<MonthKey, stri
         12: "12"
     },
     [LOCALE.ZH]: {
-        1: "一",
-        2: "二",
-        3: "三",
-        4: "四",
-        5: "五",
-        6: "六",
-        7: "七",
-        8: "八",
-        9: "九",
-        10: "十",
-        11: "十一",
-        12: "十二"
+        1: "1",
+        2: "2",
+        3: "3",
+        4: "4",
+        5: "5",
+        6: "6",
+        7: "7",
+        8: "8",
+        9: "9",
+        10: "10",
+        11: "11",
+        12: "12"
+        // 1: "一",
+        // 2: "二",
+        // 3: "三",
+        // 4: "四",
+        // 5: "五",
+        // 6: "六",
+        // 7: "七",
+        // 8: "八",
+        // 9: "九",
+        // 10: "十",
+        // 11: "十一",
+        // 12: "十二"
     },
     [LOCALE.EN]: {
         1: "January", // Jan
@@ -133,5 +152,44 @@ export const CALENDAR_WEEKDAY_TEXTS: Record<LocaleType, Record<number, string>> 
         4: "Thu",
         5: "Fri",
         6: "Sat"
+    }
+} as const;
+
+export const CALENDAR_LONG_WEEKDAY_TEXTS: Record<LocaleType, Record<number, string>> = {
+    [LOCALE.KR]: {
+        0: "일요일",
+        1: "월요일",
+        2: "화요일",
+        3: "수요일",
+        4: "목요일",
+        5: "금요일",
+        6: "토요일"
+    },
+    [LOCALE.JP]: {
+        0: "日曜日",
+        1: "月曜日",
+        2: "火曜日",
+        3: "水曜日",
+        4: "木曜日",
+        5: "金曜日",
+        6: "土曜日"
+    },
+    [LOCALE.ZH]: {
+        0: "星期日",
+        1: "星期一",
+        2: "星期二",
+        3: "星期三",
+        4: "星期四",
+        5: "星期五",
+        6: "星期六"
+    },
+    [LOCALE.EN]: {
+        0: "Sunday",
+        1: "Monday",
+        2: "Tuesday",
+        3: "Wednesday",
+        4: "Thursday",
+        5: "Friday",
+        6: "Saturday"
     }
 } as const;

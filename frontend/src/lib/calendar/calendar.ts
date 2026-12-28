@@ -1,5 +1,6 @@
-import { CALENDAR_MONTH_SUFFIXES, CALENDAR_SHORT_MONTH_TEXTS, CALENDAR_WEEKDAY_TEXTS, CALENDAR_YEAR_SUFFIXES, } from "@/domains/calendar/calendarLocale";
+import { CALENDAR_DATE_SUFFIXES, CALENDAR_FULL_MONTH_TEXTS, CALENDAR_LONG_WEEKDAY_TEXTS, CALENDAR_MONTH_SUFFIXES, CALENDAR_SHORT_MONTH_TEXTS, CALENDAR_WEEKDAY_TEXTS, CALENDAR_YEAR_SUFFIXES, } from "@/domains/calendar/calendarLocale";
 import { MAX_CALENDAR_DATE_LIST_SIZE, MAX_CALENDAR_WEEK_NO, MIN_CALENDAR_DATE_LIST_SIZE } from "@/domains/calendar/calendarType";
+import { LOCALE, type LocaleType } from "@/domains/locale/locale";
 
 import { getDateListByMonth_1_To_12 } from "../date/date";
 
@@ -7,7 +8,6 @@ import type { CalendarContextMonths } from "@/domains/calendar/calendarContext";
 import type { MonthKey } from "@/domains/calendar/calendarLocale";
 import type { CalendarDate, CalendarMonth, CalendarWeek, } from "@/domains/calendar/calendarType";
 import type { DateType, Month_1_To_12 } from "@/domains/lib/date";
-import type { LocaleType } from "@/domains/locale/locale";
 
 export const getCalendarWeekdayTexts = (locale: LocaleType): string[] => {
     const weekdayTexts = CALENDAR_WEEKDAY_TEXTS[locale];
@@ -290,4 +290,28 @@ const getToday = () => {
     const month = d.getUTCMonth();
     const date = d.getUTCDate();
     return `${year}-${month + 1}-${date}`;
+};
+
+export const toDateString = (date: CalendarDate, locale: LocaleType): string => {
+    const { yearText, month, dateText: d, dayIndex } = date;
+    const dayOfWeek = CALENDAR_LONG_WEEKDAY_TEXTS[locale][dayIndex];
+    const dateText = `${d}${CALENDAR_DATE_SUFFIXES[locale]}`;
+    const monthText = `${CALENDAR_FULL_MONTH_TEXTS[locale][month as MonthKey]}${CALENDAR_MONTH_SUFFIXES[locale]}`;
+
+    switch (locale) {
+        case LOCALE.KR:
+            return `${yearText} ${monthText} ${dateText} ${dayOfWeek}`;
+
+        case LOCALE.EN:
+            return `${dayOfWeek}, ${monthText} ${dateText}, ${yearText}`;
+
+        case LOCALE.ZH:
+            return `${yearText} ${monthText} ${dateText} ${dayOfWeek}`;
+
+        case LOCALE.JP:
+            return `${yearText} ${monthText} ${dateText}（${dayOfWeek}）`;
+
+        default:
+            throw new Error(`${locale} not supported locale. [toDateString]`);
+    }
 };
