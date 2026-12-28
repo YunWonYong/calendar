@@ -1,6 +1,6 @@
 
-import type { FC, ReactNode} from "react";
-import { useCallback, useState } from "react";
+import type { FC, ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { THEME_TYPES, type ThemeType } from "@/domains/theme/themeTypes";
 import { getThemeFromLocalStorage, saveThemeFromLocalStorage } from "@/localStorage/api";
@@ -25,6 +25,12 @@ const ThemeProvider: FC<{ children: ReactNode }> = ({ children }) => {
         return newTheme;
     });
 
+    useEffect(() => {
+        if (document && document.body) {
+            document.body.setAttribute("data-theme", theme);
+        }
+    }, [theme]);
+
     const onChangeTheme = useCallback((theme: ThemeType) => {
         if (theme !== THEME_TYPES.LIGHT && theme !== THEME_TYPES.DARK) {
             return;
@@ -41,14 +47,9 @@ const ThemeProvider: FC<{ children: ReactNode }> = ({ children }) => {
                 isDarkTheme: theme === THEME_TYPES.DARK,
             }}
         >
-            <div
-                id="theme--context"
-                data-theme={ theme }
-            >
-                {
-                    children 
-                }
-            </div>
+            {
+                children 
+            }
         </ThemeContext.Provider>
     );
 };

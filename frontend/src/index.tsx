@@ -6,6 +6,7 @@ import { initConsoleLogger } from "./analytics/logger/console";
 import ErrorPage from "./error";
 
 import "./styles/global.css";
+import "./styles/theme.css";
 
 const container = document.getElementById("root");
 

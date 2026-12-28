@@ -1,4 +1,4 @@
-#theme--context {
+body {
     --header-bg-color: #fff;
     --header-divider-color: #e5e7eb;
     
@@ -33,7 +33,7 @@
     --error-box-shadow-color: rgba(239, 68, 68, 0.2);
 }
 
-#theme--context[data-theme="dark"] {
+body[data-theme="dark"] {
     --header-bg-color: #1a1a1a;
     --header-divider-color: #333;
 
